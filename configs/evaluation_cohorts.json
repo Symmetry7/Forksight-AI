@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "diagnostic_plan_only_not_a_certified_test_set",
+  "source_archive_sha256": "e5817aa9c73f33e525d76ca6bc6af4e4eac9dcea9bcfef1cfd1a71c09fbc1232",
+  "indices_reference": "outputs/dataset_audit/image_records.json",
+  "local_cohorts": {
+    "forklift_only": {
+      "indices": [304, 464, 504, 544, 624, 664, 744, 784],
+      "person_ground_truths": 0,
+      "origin": "unknown",
+      "publisher_split": "train",
+      "related_asset_candidate_group": "quarantine-orange-gray-forklift-assets",
+      "allowed_use": "annotation review and diagnostic slice, not independent generalization evidence",
+      "future_metrics": ["forklift recall", "forklift false positives per image", "person false positives per image"],
+      "person_AP": null
+    },
+    "neither_target": {
+      "indices": [153], "origin": "unknown", "scene": "outdoor construction, not warehouse",
+      "future_metrics": ["person false positives per image", "forklift false positives per image"],
+      "AP": null
+    },
+    "empty_warehouse": {
+      "indices": [], "status": "missing; no suitable local empty warehouse target-negative images verified",
+      "future_metrics": ["person false positives per image", "forklift false positives per image", "false-positive frames per video minute"],
+      "AP": null
+    }
+  },
+  "future_independent_real_test": {
+    "status": "requires acquisition approval, rights/provenance checks and fresh annotation",
+    "candidate_scenes": ["PhysicalAI-SmartSpaces/MTMC_Tracking_2026/test/Warehouse_026", "PhysicalAI-SmartSpaces/MTMC_Tracking_2026/test/Warehouse_027"],
+    "test_is_locked": true,
+    "required_cohorts": ["person_and_forklift", "forklift_only_no_visible_operator", "empty_warehouse", "person_only", "hard_negative_vehicles"],
+    "proposed_minimums_not_existing_data": {"empty_warehouse_frames": 100, "forklift_only_frames": 100, "both_frames": 100, "person_only_frames": 100},
+    "sampling": "Independent clips/scenes first; at most 1 FPS initial annotation sampling. Retain original frame IDs/timestamps and continuous footage for false-positive reporting. Adjacent frames are not independent samples.",
+    "test_ground_truth": "Complete per-frame person/forklift boxes from two reviewers, adjudicated, with unknown objects excluded pending resolution. Public video availability is not object-box availability."
+  }
+}

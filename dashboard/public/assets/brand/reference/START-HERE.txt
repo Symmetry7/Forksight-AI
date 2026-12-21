@@ -1,0 +1,43 @@
+ForkSight AI   /   Logo kit   /   1.0
+
+Start with ForkSight-AI-Preview.png to see the main layouts.
+Open ForkSight-AI-Guide.pdf for colour, spacing and sizing.
+Import ForkSight-AI-Design-Sheet.svg into a design editor to compare all variants.
+
+Quick picks
+
+  Website on white    01-SVG/Horizontal/ForkSight-AI-Horizontal-On-Light.svg
+  Dark interface      01-SVG/Horizontal/ForkSight-AI-Horizontal-On-Dark.svg
+  Slides              02-PNG/Horizontal/ForkSight-AI-Horizontal-On-Light-2400.png
+  Social profile      03-App-and-Social/Icons/ForkSight-AI-Square-Orange-1024.png
+  Video watermark     02-PNG/Symbol/ForkSight-AI-Symbol-White-512.png
+  Browser tab         04-Web/favicon.ico or 04-Web/favicon.svg
+  Printer             05-Print/Horizontal/ForkSight-AI-Horizontal-On-Light.pdf
+
+01-SVG
+  Individual vector masters. The symbol and each letter are editable paths.
+  Open in Figma, Illustrator, Inkscape or a similar vector editor.
+  No font installation is needed. The wordmark has no live text.
+
+02-PNG
+  Transparent backgrounds. The final number is the width in pixels.
+  Use On-Light for light backgrounds and On-Dark for dark backgrounds.
+  White artwork may look empty in viewers with white backgrounds.
+
+03-App-and-Social
+  Use the square master when a platform applies its own crop. Use rounded
+  or circular versions where the design itself needs those edges.
+  The 1200 × 630 link previews and 1500 × 500 headers come in two colours.
+
+04-Web
+  Includes the favicon, touch icon, app icons, a web manifest, a short
+  HTML example and CSS colour variables. The example assumes root paths.
+  Adapt the paths and start_url if you host the app in a subdirectory.
+
+05-Print
+  Outlined vector PDF and EPS artwork. White designs use PDF only.
+  These are RGB masters. Ask your printer to match the orange for your
+  stock and print process. Check white artwork against a dark background.
+
+Keep the proportions fixed when resizing. Use the supplied mark on its
+own when the full name gets too small to read.

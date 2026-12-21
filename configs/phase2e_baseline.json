@@ -1,0 +1,20 @@
+{
+  "profile": "phase2e_preliminary_baseline",
+  "expected_flags": 94,
+  "exclude_indices": {"97": "Q003 unresolved telehandler taxonomy", "819": "Q001 possible missing forklift", "837": "Q002 unresolved exterior vehicle", "905": "Q005 unresolved occlusion extent policy"},
+  "related_asset_indices": [304, 464, 504, 544, 624, 664, 744, 784],
+  "pretrained_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "parameters": {
+    "epochs": 30, "imgsz": 640, "batch": 4, "seed": 42,
+    "device": "cuda:0", "workers": 0, "deterministic": true,
+    "amp": false, "cache": false, "patience": 0,
+    "optimizer": "AdamW", "lr0": 0.001, "lrf": 0.01,
+    "mosaic": 0.2, "close_mosaic": 10, "hsv_h": 0.01,
+    "hsv_s": 0.3, "hsv_v": 0.2, "translate": 0.1,
+    "scale": 0.2, "fliplr": 0.5, "flipud": 0.0,
+    "degrees": 0.0, "perspective": 0.0, "mixup": 0.0,
+    "cutmix": 0.0, "copy_paste": 0.0, "augmentations": [],
+    "save": true, "save_period": 5, "val": true,
+    "plots": true, "resume": false, "exist_ok": false
+  }
+}

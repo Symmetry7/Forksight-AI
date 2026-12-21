@@ -1,0 +1,113 @@
+:root {
+  --forksight-orange: #FF491D;
+  --forksight-ink: #101114;
+  --forksight-paper: #F5F5F2;
+  --forksight-white: #FFFFFF;
+  --background: var(--forksight-paper);
+  --surface: var(--forksight-white);
+  --text: var(--forksight-ink);
+  --secondary: #60636c;
+  --border: #dedfdf;
+  --control-border: #c6c8cc;
+  --subtle: #eff0ed;
+  --hover: #e9eae6;
+  --selected: #ffffff;
+  --pressed: #dfe1dc;
+  --disabled-text: #747780;
+  --primary: var(--forksight-orange);
+  --primary-text: var(--forksight-ink);
+  --primary-hover: #ff6540;
+  --primary-active: #ed3f15;
+  --focus: #9c2e10;
+  --selection-bg: #ffd9ce;
+  --person: #21669b;
+  --forklift: #94640a;
+  --caution-bg: #fff1cf;
+  --caution-text: #79520b;
+  --high-bg: #fce5e5;
+  --high-text: #a32e36;
+  --unknown-bg: #e8e9e6;
+  --unknown-text: #52565d;
+  --low-bg: #e4f0e5;
+  --low-text: #315b3b;
+  --map-floor: #fafaf7;
+  --map-grid: #e8e9e5;
+  --map-rack: #dfe2de;
+  --map-line: #9a9f9a;
+  --radius: 8px;
+  color: var(--text);
+  background: var(--background);
+  scrollbar-color: var(--control-border) var(--background);
+  accent-color: var(--text);
+}
+:root[data-theme="dark"] {
+  --background: var(--forksight-ink);
+  --surface: #1b1d21;
+  --text: var(--forksight-paper);
+  --secondary: #a7abb2;
+  --border: #35383e;
+  --control-border: #53575f;
+  --subtle: #24272c;
+  --hover: #30343b;
+  --selected: #2b2e34;
+  --pressed: #3b414a;
+  --disabled-text: #92969f;
+  --focus: #ff9d83;
+  --selection-bg: #623223;
+  --person: #8dc7f2;
+  --forklift: #e8bd5d;
+  --caution-bg: #403723;
+  --caution-text: #f1ce89;
+  --high-bg: #472b31;
+  --high-text: #ffb3b8;
+  --unknown-bg: #363a40;
+  --unknown-text: #d5d8dd;
+  --low-bg: #283c2e;
+  --low-text: #b9d7be;
+  --map-floor: #1d2121;
+  --map-grid: #303735;
+  --map-rack: #3b4440;
+  --map-line: #87958d;
+}
+body { color: var(--text); background: var(--background); }
+::selection { background: var(--selection-bg); color: var(--text); }
+:focus-visible { outline-color: var(--focus); }
+.brand-lockup { display: inline-flex; align-items: center; padding: 8px; flex: none; }
+.brand-wordmark { display: block; width: 184px; height: auto; }
+.brand-symbol { display: none; width: 30px; height: auto; }
+.theme-toggle { width: 36px; height: 36px; min-width: 36px; padding: 8px; color: var(--text); background: var(--surface); border-color: var(--border); flex: none; }
+.theme-toggle svg { width: 18px; height: 18px; }
+button, input, select, textarea { color: var(--text); border-color: var(--control-border); }
+input::placeholder, textarea::placeholder { color: var(--secondary); opacity: 1; }
+button:active:not(:disabled) { color: var(--text); background: var(--pressed); }
+button:disabled { color: var(--disabled-text); }
+button.primary { color: var(--primary-text); background: var(--primary); border-color: var(--primary); }
+button.primary:hover:not(:disabled) { color: var(--primary-text); background: var(--primary-hover); }
+button.primary:active:not(:disabled) { color: var(--primary-text); background: var(--primary-active); }
+button.primary:disabled { color: var(--disabled-text); background: var(--subtle); border-color: var(--border); }
+.source-status, .map-legend, .map-history, .unknown-text, .provenance-label, summary, .safety-footer, .attribution,
+.telemetry > div > span:first-child, th, .status-separator, .field, .validation-limits ul { color: var(--secondary); }
+.source-control, .header-settings, .telemetry > div { border-color: var(--border); }
+.map-stage, .floor-boundary { background: var(--map-floor); fill: var(--map-floor); }
+.floor-boundary { stroke: var(--map-line); }
+.grid-minor { stroke: var(--map-grid); }
+.grid-major { stroke: var(--border); }
+.warehouse-bay { fill: var(--map-rack); stroke: var(--map-line); }
+.axis-label { fill: var(--secondary); }
+.map-history { background: var(--surface); }
+.map-object.forklift .object-label { fill: var(--forklift); }
+.object-label { stroke: var(--surface); }
+.object-position, .forecast-point { stroke: var(--surface); }
+.forecast-point { fill: var(--surface); }
+.legend-line { border-color: var(--secondary); }
+th, tbody tr:hover { background: var(--subtle); }
+.error-message { background: var(--high-bg); color: var(--high-text); border-color: var(--border); }
+.connection-message, .pending-message { color: var(--secondary); background: var(--subtle); }
+.settings-fields input, .settings-fields select, .settings-fields textarea { background: var(--surface); color: var(--text); }
+.app-header .brand-lockup { padding-left: 0; }
+@media (max-width: 640px) {
+  .brand-wordmark { display: none; }
+  .brand-symbol { display: block; }
+  .brand-lockup { padding: 8px; }
+  .app-header .brand { min-width: 36px; }
+}

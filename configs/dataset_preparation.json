@@ -1,0 +1,16 @@
+{
+  "name": "Ultralytics Construction-PPE November 2026",
+  "source_url": "https://docs.ultralytics.com/datasets/detect/construction-ppe/",
+  "license": "CC-BY-4.0",
+  "attribution": "Ultralytics Construction-PPE Dataset, Ultralytics team, November 2026; adapted to person/forklift, deduplicated and regrouped by ForkSight AI.",
+  "root": "../data/raw/construction-ppe",
+  "archive": "../data/raw/construction-ppe.zip",
+  "archive_sha256": "e5817aa9c73f33e525d76ca6bc6af4e4eac9dcea9bcfef1cfd1a71c09fbc1232",
+  "expected_images": 1000,
+  "source_splits": ["train", "val"],
+  "source_names": ["helmet", "gloves", "vest", "boots", "goggles", "Person", "no_helmet", "no_goggle", "no_gloves", "no_boots", "forklift", "no_vest"],
+  "output": "../data/prepared/factoryshield",
+  "seed": 42,
+  "perceptual_distance": 6,
+  "real_split_ratios": {"train": 0.7, "val": 0.15, "test": 0.15}
+}

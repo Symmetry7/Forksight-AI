@@ -1,0 +1,271 @@
+{
+  "source_archive": "ForkSight-AI-Logo-Kit.zip",
+  "archive_sha256": "9d83cee8a407700d80869654fbd1ac2a619d2555cc381c6172ef3c1af106593d",
+  "permission": "User supplied this kit and explicitly requested integration. No independent third-party authorship/license claim. Original artwork bytes are unmodified.",
+  "assets": [
+    {
+      "source_entry": "ForkSight-AI/01-SVG/Horizontal/ForkSight-AI-Horizontal-On-Dark.svg",
+      "path": "logos/ForkSight-AI-Horizontal-On-Dark.svg",
+      "sha256": "90800d07771e2e0ced1024dbfc5c3af0a909c3b62128d2f70d0ef45f90e17b1c",
+      "bytes": 2999
+    },
+    {
+      "source_entry": "ForkSight-AI/01-SVG/Horizontal/ForkSight-AI-Horizontal-On-Light.svg",
+      "path": "logos/ForkSight-AI-Horizontal-On-Light.svg",
+      "sha256": "3914f609ea153f826a340ed455ffa2bef005bbab44da56a476e9fdb11102fc70",
+      "bytes": 2999
+    },
+    {
+      "source_entry": "ForkSight-AI/01-SVG/Symbol/ForkSight-AI-Symbol-Black.svg",
+      "path": "symbols/ForkSight-AI-Symbol-Black.svg",
+      "sha256": "5889ea88d3e2a17b5488d9e3de327afec6adb825ea57c8e79a337ecd763ee1f8",
+      "bytes": 440
+    },
+    {
+      "source_entry": "ForkSight-AI/01-SVG/Symbol/ForkSight-AI-Symbol-Ink.svg",
+      "path": "symbols/ForkSight-AI-Symbol-Ink.svg",
+      "sha256": "32ada80075f7b3075e2754592133dec1361b27740a17b20357a321b91dd3833f",
+      "bytes": 440
+    },
+    {
+      "source_entry": "ForkSight-AI/01-SVG/Symbol/ForkSight-AI-Symbol-Orange.svg",
+      "path": "symbols/ForkSight-AI-Symbol-Orange.svg",
+      "sha256": "8921dd3c565b51fd3b8537186f47eac5ad446cb12605fb6460dd06ed56136fa6",
+      "bytes": 440
+    },
+    {
+      "source_entry": "ForkSight-AI/01-SVG/Symbol/ForkSight-AI-Symbol-White.svg",
+      "path": "symbols/ForkSight-AI-Symbol-White.svg",
+      "sha256": "aef563662667c2a4656de0ccdc3b2f0028ffcaec76ba24c330bac88488fc4a99",
+      "bytes": 440
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/ForkSight-AI-Link-Preview-Dark.png",
+      "path": "social/ForkSight-AI-Link-Preview-Dark.png",
+      "sha256": "de5adf821bf8236b6df8f5d36607da33f94ec65fc756012a6c65873be58ebe49",
+      "bytes": 24847
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/ForkSight-AI-Link-Preview-Dark.svg",
+      "path": "social/ForkSight-AI-Link-Preview-Dark.svg",
+      "sha256": "be5779f022b4ed32ecff1e857c2f99960e0dfdd519df3e12dd4a96e000d041ee",
+      "bytes": 3052
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/ForkSight-AI-Link-Preview-Light.png",
+      "path": "social/ForkSight-AI-Link-Preview-Light.png",
+      "sha256": "71af79ede50fb331c84321b7e1a05b6e76f4d82caddef9c28a74f316ec0697eb",
+      "bytes": 24987
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/ForkSight-AI-Link-Preview-Light.svg",
+      "path": "social/ForkSight-AI-Link-Preview-Light.svg",
+      "sha256": "c6fffd8949f68c9870a39219ea0f465c1d195e78d5ff9de94d30cac2bfab3185",
+      "bytes": 3052
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Circle-Ink-1024.png",
+      "path": "social/ForkSight-AI-Circle-Ink-1024.png",
+      "sha256": "2574f3b4714ac65ec53f4cf310d02b65d520ebe115be07ded3bafd5363cda353",
+      "bytes": 36162
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Circle-Ink.svg",
+      "path": "social/ForkSight-AI-Circle-Ink.svg",
+      "sha256": "d06c12c0226b8631d68ae3f2e09838814d283098e252fa1ff4d529bf81d5b8fb",
+      "bytes": 499
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Circle-Orange-1024.png",
+      "path": "social/ForkSight-AI-Circle-Orange-1024.png",
+      "sha256": "076a1a6ef74ea1ea84c9e9defc949a35a85ec9232e17e3e79ded30f513937fdc",
+      "bytes": 34184
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Circle-Orange.svg",
+      "path": "social/ForkSight-AI-Circle-Orange.svg",
+      "sha256": "2b1c6b90138e6d51eb137ae481d1ff218ba62cbf5567e736a513f4e8900925ca",
+      "bytes": 499
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Circle-White-1024.png",
+      "path": "social/ForkSight-AI-Circle-White-1024.png",
+      "sha256": "7b437ac29415c438e8c1f91da9085083722123fd37c2cc4482fdd8cae1725483",
+      "bytes": 29004
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Circle-White.svg",
+      "path": "social/ForkSight-AI-Circle-White.svg",
+      "sha256": "a23ee3404e57962176b4868d862c5f548c59fdfcb30b5884f8053f32cbebe717",
+      "bytes": 499
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Rounded-Ink-1024.png",
+      "path": "social/ForkSight-AI-Rounded-Ink-1024.png",
+      "sha256": "06c788dbe37e6aeccc7d1a1f9d4cb8af6d85e7ff93cf9017b1bd1d063b654e1c",
+      "bytes": 25528
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Rounded-Ink.svg",
+      "path": "social/ForkSight-AI-Rounded-Ink.svg",
+      "sha256": "8ab36816b49bd551854e9000e5dd15fef716dd3bff88ba4c4fa26a222942a597",
+      "bytes": 519
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Rounded-Orange-1024.png",
+      "path": "social/ForkSight-AI-Rounded-Orange-1024.png",
+      "sha256": "c3a1bbcefa08ac94e793291699df76372d06c7de6660b8631cebc18567013ee7",
+      "bytes": 24467
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Rounded-Orange.svg",
+      "path": "social/ForkSight-AI-Rounded-Orange.svg",
+      "sha256": "a15bb40efc8fcc664e390c7facc2f772e1302b82f97a65a7e044e35ad0f6539b",
+      "bytes": 519
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Rounded-White-1024.png",
+      "path": "social/ForkSight-AI-Rounded-White-1024.png",
+      "sha256": "daf87d80bc9de25d24292b99b11cf80a51a51dd0ef2651e95fe9511bdf156d20",
+      "bytes": 22197
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Rounded-White.svg",
+      "path": "social/ForkSight-AI-Rounded-White.svg",
+      "sha256": "b2ec472aa0249104545d3f3dbec4a96d642aca052031c7a39fa5db7c670b41c0",
+      "bytes": 519
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Square-Ink-1024.png",
+      "path": "social/ForkSight-AI-Square-Ink-1024.png",
+      "sha256": "9418c1124bbcbcc9684931cc408fb40e43495cd5a02a3b33d3ca1d2adef9d84d",
+      "bytes": 15305
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Square-Ink.svg",
+      "path": "social/ForkSight-AI-Square-Ink.svg",
+      "sha256": "2755e9695063c33f4a7550c15126bbdf9c9e33c46495bc84c96cfa399b18af05",
+      "bytes": 510
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Square-Orange-1024.png",
+      "path": "social/ForkSight-AI-Square-Orange-1024.png",
+      "sha256": "395cbf1db277a16742a6c51ca05182ec20a20fcaf76fe6159b9e1afdcdddb9b8",
+      "bytes": 15072
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Square-Orange.svg",
+      "path": "social/ForkSight-AI-Square-Orange.svg",
+      "sha256": "3f5cc187cfc2ef4d25b8a2ecd743c03734c18063c1bd2b9c03f448a912844c9c",
+      "bytes": 510
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Square-White-1024.png",
+      "path": "social/ForkSight-AI-Square-White-1024.png",
+      "sha256": "015fea59cfd260ededc430ae1ecead16f9009e400de83bbb8628bdac96c2aae2",
+      "bytes": 15146
+    },
+    {
+      "source_entry": "ForkSight-AI/03-App-and-Social/Icons/ForkSight-AI-Square-White.svg",
+      "path": "social/ForkSight-AI-Square-White.svg",
+      "sha256": "3676803a565a1c569525f39e8014d34e1605cf616d4144064a89307412b3ef8f",
+      "bytes": 510
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/apple-touch-icon.png",
+      "path": "web/apple-touch-icon.png",
+      "sha256": "02ea31921cd4777f8659917fb012363624b30ae2ac53ca099b91aa3435d1607d",
+      "bytes": 2180
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/brand.css",
+      "path": "web/brand.css",
+      "sha256": "d778252e278bb71a412bbf268da6c3b04fb335e69dc00243469d9a45188f0123",
+      "bytes": 129
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/favicon-16.png",
+      "path": "web/favicon-16.png",
+      "sha256": "1b59a8600fc7ea79d05182f27d7742d95515d69506c17b5e7a6046d5d8b53ee7",
+      "bytes": 405
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/favicon-32.png",
+      "path": "web/favicon-32.png",
+      "sha256": "8990fe6e19b2bda5e46f66505ca1e4dac5ea72eb9664bfcbb5536ffa3afc167f",
+      "bytes": 688
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/favicon-48.png",
+      "path": "web/favicon-48.png",
+      "sha256": "588cb81ca4ffabb0592574738a178fdbe7360d19e561734cbb26160f5069da8d",
+      "bytes": 1002
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/favicon-96.png",
+      "path": "web/favicon-96.png",
+      "sha256": "73ad507ee285d5aaf68765ee0976e6970d0c8412b462a15cea4fcf4ed36c09f2",
+      "bytes": 1916
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/favicon.ico",
+      "path": "web/favicon.ico",
+      "sha256": "66b87b124857be5d0a25677c5d970868c28a2857c00efeab01f636206ae23edd",
+      "bytes": 15086
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/favicon.svg",
+      "path": "web/favicon.svg",
+      "sha256": "c19e093db2c2aac8c00e7e7f3b47253e3544596dd8e3acadf629910918304ab1",
+      "bytes": 426
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/head-snippet.txt",
+      "path": "web/head-snippet.txt",
+      "sha256": "efbd60e6fa00200bd8599dd118fad180a7437466addfbea6cf2da6f5916701ae",
+      "bytes": 376
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/icon-192.png",
+      "path": "web/icon-192.png",
+      "sha256": "9486883aeca4b204e12051ff78ce0f8b0615a25c6560e5242949ad3ed4bdcb34",
+      "bytes": 2295
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/icon-512.png",
+      "path": "web/icon-512.png",
+      "sha256": "2d1d0319ced8f2c9751c7887b0e5d66f9aba4fc73388ec9f925b7710f8e3a766",
+      "bytes": 6490
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/maskable-512.png",
+      "path": "web/maskable-512.png",
+      "sha256": "706128f8e1f1f7ba729aaad339d7cfe33fb1b28c0d5c0a9fbbcd45ee0b5290e8",
+      "bytes": 5924
+    },
+    {
+      "source_entry": "ForkSight-AI/04-Web/site.webmanifest",
+      "path": "web/site.webmanifest",
+      "sha256": "ecfadbb9ba27856621632c7dbd295221e4daafe046208e610630366853774459",
+      "bytes": 501
+    },
+    {
+      "source_entry": "ForkSight-AI/ForkSight-AI-Guide.pdf",
+      "path": "reference/ForkSight-AI-Guide.pdf",
+      "sha256": "5ae845f432282c30be5cd02bc6621c14db10987f15bc31af8badaaf1517a2c9f",
+      "bytes": 50332
+    },
+    {
+      "source_entry": "ForkSight-AI/ForkSight-AI-Preview.png",
+      "path": "reference/ForkSight-AI-Preview.png",
+      "sha256": "23fc3213b2cd22f84eee140811d8f2c1430a021d428bdb9506b97625c9d52b0f",
+      "bytes": 68326
+    },
+    {
+      "source_entry": "ForkSight-AI/START-HERE.txt",
+      "path": "reference/START-HERE.txt",
+      "sha256": "cb09f010f54b3f36f5c4e8e58d3c153d35ca0100eb85cec784b8dba5edd39de7",
+      "bytes": 2015
+    }
+  ]
+}

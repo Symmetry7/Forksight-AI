@@ -1,0 +1,11 @@
+{
+  "horizon_s": 3.0,
+  "high_ttc_s": 1.5,
+  "caution_clearance_m": 0.5,
+  "forklift_radius_m": 1.0,
+  "pedestrian_radius_m": 0.35,
+  "max_observation_age_s": 0.25,
+  "max_position_uncertainty_m": 0.5,
+  "max_velocity_uncertainty_m_s": 0.75,
+  "max_speed_m_s": 8.0
+}

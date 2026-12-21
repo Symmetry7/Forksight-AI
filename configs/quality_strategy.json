@@ -1,0 +1,22 @@
+{
+  "status": "proposal_only_not_applied_not_authorization_to_train",
+  "baseline_recipe": "configs/fine_tuning.json",
+  "scope": "training split only after source-group partitions and provenance are locked",
+  "sampling": {
+    "forklift_positive_image_weight_candidates": [1, 2, 3],
+    "group_exposure_cap": "review independent scene/video/template groups; do not repeatedly amplify one asset",
+    "validation_and_test": "natural distribution; no oversampling, augmentation or hard-negative mining from test",
+    "current_publisher_train_example_only": {"forklift_positive_images": 201, "other_images": 599},
+    "implementation": "not implemented; requires explicit sampler experiment with logged exposure, not edits to source or duplicated held-out frames"
+  },
+  "augmentation_ablations": [
+    {"name": "baseline", "settings": "existing locked recipe, no change"},
+    {"name": "moderate_mosaic", "mosaic": 0.2, "close_mosaic": 10, "reason": "test small-object recall without dominating with artificial multi-scenes"},
+    {"name": "mild_photometric", "hsv_h": 0.01, "hsv_s": 0.3, "hsv_v": 0.2, "reason": "initial conservative candidates, validate on naturally occurring low light/backlight"},
+    {"name": "compression_blur_ablation", "settings": "future mild JPEG compression and camera-like blur with reviewed parameter ranges; not installed or applied"}
+  ],
+  "avoid": ["vertical flips", "extreme rotation or perspective", "unreviewed synthetic occlusions", "generic class-loss weight as a per-class balancing substitute", "crops that leave visible targets unlabeled"],
+  "class_policy_pending": ["telehandler inclusion", "powered pallet truck exclusion", "forks included in vehicle extent", "visible versus amodal extent", "occluded operators and reflections"],
+  "evaluation": ["per-class precision/recall/AP", "small/medium/large forklift recall", "lighting and camera-view slices", "empty-scene false positives", "forklift-only person false positives", "latency and end-to-end FPS"],
+  "promotion_rule": "Compare one change at a time on grouped validation; freeze configuration and threshold before opening independent test. No accuracy gain is claimed."
+}

@@ -1,0 +1,6 @@
+numpy==2.5.5
+opencv-python==5.1.0.95
+ultralytics==8.4.250
+psutil==7.2.2
+Pillow==13.0.0
+lap==0.5.12

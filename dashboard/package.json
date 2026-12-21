@@ -1,0 +1,25 @@
+{
+  "name": "forksight-ai-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser-smoke.mjs",
+    "test:cctv": "node tests/cctv-browser.mjs",
+    "test:theme": "node tests/theme-playback.mjs",
+    "test:publication": "node tests/publication-browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "playwright": "1.66.1",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,47 @@
+index,view_appearance,forklift_visibility_appearance,lighting_appearance,note
+7,elevated_aisle,mixed_distant,neutral_indoor,small forklifts need larger-scale review
+15,elevated_oblique,mixed_distant,bright_indoor,small rear vehicles
+17,elevated_oblique,mixed,warm_dim_indoor,low luma screening sample
+21,elevated_oblique,distant_partial,bright_indoor,small rear vehicle behind stock
+32,elevated_aisle,mixed_with_operators,bright_indoor,front and rear vehicle views
+39,low_angle_construction,not_applicable,daylight,person-only control not warehouse
+47,elevated_aisle,mixed_distant,cool_dim_indoor,dark aisle and bright loading opening
+67,elevated_maintenance_bay,mixed_partial,neutral_indoor,multiple vehicles and non-forklift equipment
+97,elevated_construction,clear_telehandler,daylight,taxonomy decision Q003
+142,elevated_aisle,mixed_with_operators,bright_indoor,partial operator bodies
+148,elevated_warehouse,mixed_occluded_by_stock,neutral_indoor,distant operator and forklift shapes
+152,eye_level_closeup,not_applicable,daylight,person-only door closeup
+153,elevated_construction,not_applicable,daylight,PPE hanging on fence not a person
+181,elevated_warehouse,distant_partial,cool_dim_indoor,lighting/domain challenge
+225,elevated_warehouse,mixed_with_operators,neutral_indoor,multiple vehicles and scale changes
+233,elevated_workshop,small_background_partial,window_backlight,background forklift partly hidden
+255,eye_level,multiple_partial,daylight,people occlude foreground vehicle regions
+257,eye_level_portrait,person_occlusion,shade,mast and body partially covered by workers
+258,eye_level_portrait,person_occlusion,shade,three workers in front of vehicle
+299,eye_level,not_applicable,shade,person-only workbench control
+304,near_eye_level_side,clear_main,daylight,forklift-only related-asset candidate
+327,elevated_closeup,not_applicable,daylight,road roller is not a forklift
+369,eye_level,not_applicable,neutral_indoor,person-only construction interior
+464,near_eye_level_side,clear_main,shade,forklift-only related-asset candidate
+504,near_eye_level_side,clear_main,daylight,forklift-only related-asset candidate
+523,near_eye_level_side,person_occlusion,daylight,workers overlap vehicle
+542,near_eye_level_portrait,person_occlusion,daylight,vehicle truncated by portrait frame
+544,near_eye_level_side,clear_main,daylight,forklift-only related-asset candidate
+570,near_eye_level,person_occlusion,dim_shed,limited vehicle extent visible behind workers
+624,near_eye_level_side,clear_main_partial_second,shade,nested boxes are not confirmed duplicates Q004
+664,near_eye_level_side,scaffold_occlusion,shade,foreground scaffold bars cross vehicle
+744,near_eye_level_side,clear_main,window_backlight,forklift-only related-asset candidate
+784,near_eye_level_side,clear_main,window_backlight,forklift-only related-asset candidate
+805,elevated_aisle,mixed_distant,bright_indoor,small forklift and loading-door contrast
+809,elevated_oblique,mixed,neutral_indoor,three vehicles with different orientations
+819,elevated_warehouse,stock_occlusion,bright_loading_doors,possible unboxed mast-like structure Q001
+837,elevated_warehouse,mixed_partial,overexposed_loading_door,unclassified distant vehicle Q002
+843,elevated_warehouse,mixed,bright_indoor,many clear empty vehicle seats
+847,elevated_warehouse,stock_and_person_occlusion,neutral_indoor,vehicle partly behind worker
+858,elevated_loading_bay,operator_and_stock_occlusion,loading_door_backlight,operator visible in vehicle
+870,near_eye_level_closeup,not_applicable,shade,person-only control
+871,near_eye_level_portrait,person_and_border_occlusion,window_backlight,only part of right vehicle appears
+890,near_eye_level_side,person_occlusion,daylight,crouching worker overlaps vehicle
+898,near_eye_level_portrait,person_and_border_occlusion,daylight,partial vehicle at right edge
+905,near_eye_level_portrait,severe_person_occlusion,daylight_and_shade,zoom resolves second vehicle Q005
+953,near_eye_level_portrait,load_and_person_occlusion,strong_side_light,wooden load and worker cover vehicle

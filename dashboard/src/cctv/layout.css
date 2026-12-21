@@ -1,0 +1,91 @@
+.cctv-app { max-width: 1880px; margin: 20px auto; padding: 0 8px; font-size: 12px; }
+.cctv-header { height: 76px; padding: 0 16px; gap: 24px; border: 0; background: var(--background); }
+.cctv-brand { margin-right: auto; flex: none; }
+.cctv-navigation { display: flex; align-items: center; gap: 6px; }
+.cctv-navigation a { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 8px; color: var(--secondary); min-height: 40px; }
+.cctv-navigation svg { width: 18px; height: 18px; flex: none; }
+.cctv-navigation a span { display: none; }
+.cctv-navigation a[aria-current="page"] { color: var(--text); background: var(--surface); }
+.cctv-navigation a[aria-current="page"] span { display: inline; }
+.cctv-navigation a:hover { background: var(--hover); color: var(--text); }
+.header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.analysis-status { color: var(--secondary); font-size: 11px; padding: 0 8px; white-space: nowrap; }
+.cctv-app .theme-toggle, .cctv-app .header-utility { min-width: 36px; width: 36px; height: 36px; padding: 8px; border: 1px solid var(--border); background: var(--surface); }
+.cctv-shell { display: block; min-height: calc(100dvh - 116px); }
+.cctv-app main { padding: 0 16px 16px; }
+.cctv-toolbar { margin-bottom: 18px; border: 0; padding: 8px 0 12px; min-height: 56px; }
+.cctv-app button, .cctv-app input, .cctv-app select, .cctv-app textarea { border-radius: 6px; }
+.cctv-app button.cctv-primary:hover:not(:disabled) { background: var(--primary-hover); color: var(--primary-text); }
+.cctv-app button.cctv-primary:active:not(:disabled) { background: var(--primary-active); color: var(--primary-text); }
+.cctv-app .process-trigger { background: var(--text); border-color: var(--text); color: var(--surface); }
+.cctv-app .process-trigger:hover:not(:disabled) { background: var(--secondary); border-color: var(--secondary); color: var(--surface); }
+.cctv-app .process-trigger:active:not(:disabled) { background: var(--pressed); color: var(--text); border-color: var(--control-border); }
+.cctv-app .process-trigger:disabled { background: var(--subtle); border-color: var(--border); color: var(--disabled-text); }
+.analysis-heading { margin-bottom: 12px; }
+.analysis-heading h1 { font-size: 18px; font-weight: 500; }
+.source-type { border: 0; padding-left: 0; }
+.cctv-monitor-layout { grid-template-columns: minmax(0, 68fr) minmax(304px, 32fr); gap: 16px; }
+.cctv-player, .conflict-inspector, .local-table, .reference-form { border-radius: 10px; background: var(--surface); border-color: var(--border); }
+.feed-heading { min-height: 40px; background: var(--surface); }
+.cctv-stage { height: clamp(300px, calc(100dvh - 374px), 700px); }
+.feed-empty { color: #e8eaed; }
+.feed-empty p, .feed-empty > span, .feed-empty > svg { color: #b9bdc6; }
+.feed-source-label { color: #f5f5f2; }
+.player-timeline, .player-controls { background: var(--surface); }
+.player-timeline input[type="range"] { accent-color: var(--text); }
+.transport button, .player-controls > button { background: var(--subtle); border-color: var(--border); }
+.processing-line { text-transform: none; background: var(--surface); }
+.conflict-inspector { max-height: calc(100dvh - 218px); }
+.object-counts { padding: 14px 16px; }
+.object-counts strong { font-size: 23px; }
+.inspector-section { padding: 14px 16px; }
+.compact-object-list { height: 112px; max-height: 112px; overflow: auto; }
+.coverage-slot { height: 48px; min-height: 48px; padding-top: 6px; overflow: auto; }
+.coverage-note { margin-top: 0; }
+.pair-selector { margin: 10px 0; min-height: 32px; }
+.pair-selector select { max-width: 100%; }
+.evidence-quality { min-height: 34px; }
+.cctv-app .risk-label { padding: 3px 8px; border-radius: 5px; font-size: 10px; }
+.inspector-section .section-title { margin-bottom: 8px; }
+.analysis-settings, .analysis-summary { padding: 20px; background: var(--surface); border-radius: 10px; border: 1px solid var(--border); }
+.history-section > .section-title, .library-section > .section-title { padding: 8px 0; }
+.cctv-app th { background: var(--subtle); }
+.cctv-app td { background: var(--surface); }
+.cctv-app tbody tr:hover td { background: var(--subtle); }
+.cctv-app .reference-form button.cctv-primary:not(:disabled) { color: var(--primary-text); }
+.evidence-dialog { color: var(--text); background: var(--surface); border-color: var(--control-border); border-radius: 10px; }
+.cctv-loading { display: flex; align-items: center; gap: 12px; color: var(--secondary); padding: 20px 0; }
+.cctv-loading img { width: 28px; height: auto; }
+.cctv-footer { border-color: var(--border); }
+@media (min-width: 1700px) {
+  .cctv-header { gap: 32px; }
+  .cctv-navigation a span { display: inline; font-size: 11px; }
+}
+@media (max-width: 1100px) {
+  .cctv-app { margin: 8px auto; }
+  .cctv-header { gap: 12px; padding: 0 12px; }
+  .brand-wordmark { width: 164px; }
+  .analysis-status { display: none; }
+  .cctv-navigation { gap: 4px; }
+  .cctv-navigation a { padding: 8px; }
+  .cctv-monitor-layout { grid-template-columns: 1fr; }
+  .conflict-inspector { max-height: none; }
+  .cctv-stage { height: auto; min-height: 280px; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 640px) {
+  .cctv-app { margin: 0; padding: 0; }
+  .cctv-header { height: auto; min-height: 64px; padding: 8px 12px; flex-wrap: wrap; gap: 4px 8px; }
+  .cctv-brand { order: 0; }
+  .header-actions { order: 1; }
+  .cctv-navigation { order: 2; width: 100%; overflow-x: auto; border-top: 1px solid var(--border); padding-top: 8px; }
+  .cctv-navigation a { flex: none; padding: 8px; min-height: 36px; }
+  .cctv-navigation a span { font-size: 11px; }
+  .cctv-app main { padding: 0 12px 12px; }
+  .cctv-toolbar { padding-top: 12px; }
+  .cctv-stage { min-height: 220px; }
+  .analysis-settings, .analysis-summary { padding: 16px; }
+  .cctv-settings-grid { grid-template-columns: 1fr; }
+  .cctv-app input, .cctv-app select, .cctv-app textarea { font-size: 16px; }
+  .playback-speed select { font-size: 12px; }
+  .analysis-run-picker select { min-width: 0; font-size: 12px; }
+}
