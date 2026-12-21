@@ -7,7 +7,7 @@
 
 Upload warehouse footage, inspect workers and forklifts, follow persistent tracks, and investigate experimental conflict estimates against the exact video frame that produced them.
 
-[Get started](#quick-start) · [Documentation](docs/README.md) · [Architecture](docs/cctv-architecture.md) · [Research results](docs/supplied-cctv-results.md) · [Project site](https://symmetry7.github.io/Factory-shield-/)
+[Get started](#quick-start) · [Documentation](docs/README.md) · [Architecture](docs/cctv-architecture.md) · [Research results](docs/supplied-cctv-results.md) · [Project site](https://symmetry7.github.io/Forksight-AI/)
 
 ![ForkSight AI analyzing user-supplied factory CCTV: four worker tracks, no tracked forklift, and an explicitly UNKNOWN assessment](docs/assets/screenshots/cctv-analysis.png)
 
@@ -49,8 +49,8 @@ The React frontend consumes the existing FastAPI/CV pipeline; it does not invent
 **Prerequisites:** Python **3.13+**, Node.js **22.12+**, and a supported OpenCV video codec. The tested local setup uses Python 3.13 and Node 22. Start from a terminal in the cloned repository.
 
 ```powershell
-git clone https://github.com/Symmetry7/Factory-shield-.git
-cd Factory-shield-
+git clone https://github.com/Symmetry7/Forksight-AI.git
+cd Forksight-AI
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt
@@ -65,7 +65,7 @@ npm.cmd --prefix dashboard run build
 models/factoryshield_phase2e_best.pt
 ```
 
-The model must expose pedestrian/person and forklift classes. A generic COCO YOLO model has **no forklift class**; cars and trucks are not renamed as forklifts. See [model preparation](docs/phase2e-colab-guide.md), [local integration](docs/phase2f-results.md) and [setup details](https://symmetry7.github.io/Factory-shield-/getting-started.html).
+The model must expose pedestrian/person and forklift classes. A generic COCO YOLO model has **no forklift class**; cars and trucks are not renamed as forklifts. See [model preparation](docs/phase2e-colab-guide.md), [local integration](docs/phase2f-results.md) and [setup details](https://symmetry7.github.io/Forksight-AI/getting-started.html).
 
 ```powershell
 .\.venv\Scripts\python.exe -m factoryshield.dashboard_api --port 8000

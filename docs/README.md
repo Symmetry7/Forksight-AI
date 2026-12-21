@@ -1,12 +1,12 @@
 # ForkSight AI documentation
 
-[Project overview](../README.md) · [Project website](https://symmetry7.github.io/Factory-shield-/)
+[Project overview](../README.md) · [Project website](https://symmetry7.github.io/Forksight-AI/)
 
 ## Start here
 
 | Guide | What it covers |
 | --- | --- |
-| [Local installation](https://symmetry7.github.io/Factory-shield-/getting-started.html) | Source-only clone, authorized weights and server startup |
+| [Local installation](https://symmetry7.github.io/Forksight-AI/getting-started.html) | Source-only clone, authorized weights and server startup |
 | [CCTV investigation walkthrough](cctv-investigation.md) | Upload, processing, replay, calibration and evidence export |
 | [Architecture](cctv-architecture.md) | Session isolation, immutable results, storage and reference-reuse decisions |
 | [Validation](cctv-validation.md) | Automated implementation checks and their limits |

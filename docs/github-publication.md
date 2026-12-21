@@ -1,6 +1,6 @@
 # GitHub publication and project website
 
-Repository: [Symmetry7/Factory-shield-](https://github.com/Symmetry7/Factory-shield-).
+Repository: [Symmetry7/Forksight-AI](https://github.com/Symmetry7/Forksight-AI).
 Product branding is **ForkSight AI**; internal package names remain unchanged.
 
 ## Published scope
@@ -39,7 +39,7 @@ project/documentation guide, **not a hosted FastAPI analyzer**.
 The `Publish project guide` workflow builds `_site`, uploads a Pages artifact and
 deploys with `actions/deploy-pages`. The repository's **Settings → Pages → Build
 and deployment → Source** must be **GitHub Actions**. The intended URL is
-`https://symmetry7.github.io/Factory-shield-/`; consider it live only after the
+`https://symmetry7.github.io/Forksight-AI/`; consider it live only after the
 Pages deployment actually succeeds. No custom domain is configured.
 
 The `Source checks` workflow runs frontend unit/build checks, publication checks

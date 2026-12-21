@@ -1,7 +1,7 @@
 * text=auto eol=lf
 
 # Preserve exact supplied artwork, icon and brand-kit bytes across all platforms.
-dashboard/public/assets/brand/** -text
+dashboard/public/assets/brand/** -text whitespace=cr-at-eol
 *.png binary
 *.ico binary
 *.pdf binary
