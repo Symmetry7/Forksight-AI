@@ -66,3 +66,28 @@ the live analysis API. It checks all three pages at 1920, 1366 and mobile widths
 local image/font loading, overflow, keyboard access and navigation. It never
 uploads video or starts an analysis job. Local captures are saved under
 `outputs/github-publication/`.
+
+## Verified publication results — 22 December 2026
+
+- Full local backend suite: **259 tests passed**, including five new publication
+  checks. Frontend: **16 tests passed** and production build succeeded.
+- Static-site browser checks: all three pages rendered at 1920×1080,
+  1366×768 and 390×844 with loaded original logos/fonts/images, working
+  keyboard/navigation and no horizontal page overflow or JavaScript errors.
+- The remote initially supplied as `Factory-shield-` was reported by GitHub as
+  renamed to **Forksight-AI**, with the same repository ID. All publication and
+  clone links now use that canonical name; no remote history was force-replaced.
+- Original supplied brand assets: **44 staged-file hashes match the manifest**.
+  Git attributes preserve exact artwork bytes across platforms. Source/filename
+  scans found no credential-pattern hits or notebook execution outputs among
+  the approximately 3.2 MB of reviewed source/assets.
+- [Source checks on GitHub](https://github.com/Symmetry7/Forksight-AI/actions/runs/50901447509)
+  completed successfully. This checks frontend build/tests and publication
+  integrity, not the absent private model/dataset integration runs.
+- Pages was explicitly enabled in workflow mode. Initial pre-enablement runs
+  failed; the [subsequent deployment](https://github.com/Symmetry7/Forksight-AI/actions/runs/50901545571)
+  completed successfully. The live project URL is
+  [symmetry7.github.io/Forksight-AI](https://symmetry7.github.io/Forksight-AI/).
+- Visual review: **ship, scoped Verdict Pass for the installation-link fix**.
+  The initial page review found no other material issue; the final pass does
+  not replace deployment verification or establish safety validation.

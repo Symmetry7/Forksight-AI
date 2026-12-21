@@ -93,7 +93,7 @@ Latest local verification, **22 December 2026**:
 
 | Check | Recorded result |
 | --- | --- |
-| Backend regression suite | **254 passing tests** |
+| Backend regression suite | **259 passing tests**, including 5 publication checks |
 | Frontend unit tests | **16 passing tests** |
 | CCTV browser workflows | **13 passing checks**, including actual local model execution |
 | Separate simulation browser workflows | **12 passing checks** |
