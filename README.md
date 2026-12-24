@@ -1,52 +1,34 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="dashboard/public/assets/brand/logos/ForkSight-AI-Horizontal-On-Dark.svg">
-  <img src="dashboard/public/assets/brand/logos/ForkSight-AI-Horizontal-On-Light.svg" alt="ForkSight AI" width="320">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dashboard/public/assets/brand/logos/ForkSight-AI-Horizontal-On-Dark.svg">
+    <img src="dashboard/public/assets/brand/logos/ForkSight-AI-Horizontal-On-Light.svg" alt="ForkSight AI" width="340">
+  </picture>
+</p>
 
-# Industrial CCTV analysis. Traceable incident evidence.
+<h1 align="center">Industrial CCTV analysis with traceable evidence</h1>
 
-Upload warehouse footage, inspect workers and forklifts, follow persistent tracks, and investigate experimental conflict estimates against the exact video frame that produced them.
+<p align="center">
+  Analyze recorded warehouse footage, follow worker and forklift tracks, and inspect each experimental risk estimate against its source frame.
+</p>
 
-[Get started](#quick-start) · [Documentation](docs/README.md) · [Architecture](docs/cctv-architecture.md) · [Research results](docs/supplied-cctv-results.md) · [Project site](https://symmetry7.github.io/Forksight-AI/)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-it-does">Features</a> ·
+  <a href="#research-status">Research status</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="https://symmetry7.github.io/Forksight-AI/">Project guide</a>
+</p>
 
-![ForkSight AI analyzing user-supplied factory CCTV: four worker tracks, no tracked forklift, and an explicitly UNKNOWN assessment](docs/assets/screenshots/cctv-analysis.png)
+![Application capture showing worker tracks and an UNKNOWN assessment](docs/assets/screenshots/cctv-analysis.png)
 
-**An actual application capture, not a mockup.** The forklift visible in this frame was **not detected**. ForkSight AI consequently reports **UNKNOWN**, not a successful collision assessment. Footage attribution is recorded in [image credits](docs/assets/README.md).
+The image is a real application capture. A visible forklift was **missed by the detector**, so the assessment is **UNKNOWN**. [Image attribution](docs/assets/README.md).
 
-> **Research use only.** Industrial safety performance has not been validated. Missing calibration, unreliable observations and undetected objects must never be interpreted as safe. No automatic braking or physical vehicle control is implemented.
-
-## What you can do
-
-| Workflow | Implementation |
-| --- | --- |
-| **Upload CCTV** | Native picker or drag-and-drop; OpenCV integrity checks, decoded metadata and bounded local storage. |
-| **Choose how to process** | Progressive **Live Preview** of recorded footage, or a cancellable **Process & Review** background job. Recorded footage is never called a live camera. |
-| **Inspect detections and tracks** | Custom YOLO11n integration, class-aware ByteTrack/BoT-SORT IDs, confidence labels and observed trails. |
-| **Review exact evidence** | Stored frame/results replay, scrubbing, frame steps, speed, fullscreen and incident timestamp navigation—without rerunning the tracker. |
-| **Calibrate the floor** | Four measured reference corners and explicit assumptions; no metre-based estimates from uncalibrated pixels. |
-| **Investigate conflicts** | Available separation, relative velocity, TCA, circular-footprint TTC and evidence quality; LOW / CAUTION / HIGH / UNKNOWN. |
-| **Export findings** | Persistent incident history, evidence screenshots and JSON/CSV exports with source/session context. |
-| **Explore simulations** | A separate simulation lab with exact synthetic ground truth, never presented as detector-generated identities. |
-
-### One pipeline, separate evidence stages
-
-```text
-Uploaded video → OpenCV → YOLO detection → Class-aware tracking
-                                              ↓
-                              Measured floor calibration
-                                              ↓
-                              Velocity + trajectory baseline
-                                              ↓
-                              Experimental pair-risk engine
-                                              ↓
-                        Stored frames · Incidents · Evidence exports
-```
-
-The React frontend consumes the existing FastAPI/CV pipeline; it does not invent detections, distances, risk scores or accident probabilities. Replay reads immutable analysis records.
+> [!CAUTION]
+> **Research use only.** ForkSight AI has no validated industrial safety performance. Missing detections, calibration, or reliable observations must never be treated as safe. It does not control vehicles or brakes.
 
 ## Quick start
 
-**Prerequisites:** Python **3.13+**, Node.js **22.12+**, and a supported OpenCV video codec. The tested local setup uses Python 3.13 and Node 22. Start from a terminal in the cloned repository.
+**Requirements:** Python 3.13+, Node.js 22.12+, a supported OpenCV video codec, and an authorized copy of the exact V1 two-class checkpoint. The application and project guide are different: GitHub Pages is static; inference runs on your computer.
 
 ```powershell
 git clone https://github.com/Symmetry7/Forksight-AI.git
@@ -59,89 +41,85 @@ npm.cmd --prefix dashboard ci
 npm.cmd --prefix dashboard run build
 ```
 
-**Bring your own authorized custom model.** The locally trained weights, source videos, datasets and analysis archives are deliberately **not distributed in this repository**. Put compatible two-class weights at:
-
-```text
-models/factoryshield_phase2e_best.pt
-```
-
-The model must expose pedestrian/person and forklift classes. A generic COCO YOLO model has **no forklift class**; cars and trucks are not renamed as forklifts. See [model preparation](docs/phase2e-colab-guide.md), [local integration](docs/phase2f-results.md) and [setup details](https://symmetry7.github.io/Forksight-AI/getting-started.html).
+Place the V1 checkpoint at `models/factoryshield_phase2e_best.pt`. Its SHA-256 must match the pinned value in [`configs/model_registry.json`](configs/model_registry.json). We do not publish weights, private footage, datasets, or analysis archives. A generic COCO model lacks the forklift class and cannot replace this checkpoint. See [model preparation](docs/phase2e-colab-guide.md) and [local integration](docs/phase2f-results.md).
 
 ```powershell
 .\.venv\Scripts\python.exe -m factoryshield.dashboard_api --port 8000
 ```
 
-Open **http://127.0.0.1:8000**, select **Upload CCTV**, then choose **Live Preview** or **Process & Review**. Use **Calibration** only when you have measured floor references. Open **Incident history** to inspect screenshots and export evidence.
+Open **http://127.0.0.1:8000**, upload a video, then choose **Live Preview** (progressive analysis of the recording) or **Process & Review**. Add floor calibration only when you have measured references. Review incidents and export evidence from the completed session.
 
-On macOS/Linux, replace `py -3.13` with `python3.13`, `.venv\Scripts\python.exe` with `.venv/bin/python`, and `npm.cmd` with `npm`.
+On macOS/Linux, use `python3.13`, `.venv/bin/python`, and `npm` in place of the Windows commands. [Full setup guide](https://symmetry7.github.io/Forksight-AI/getting-started.html).
 
-**GitHub Pages hosts the project guide—not the analyzer.** Static hosting cannot run FastAPI, OpenCV or model inference. The application runs locally. Internal package names remain `factoryshield` for compatibility; the product name is **ForkSight AI**.
+## What it does
 
-## A focused workspace, in either theme
-
-The CCTV monitor remains the primary surface. The right panel holds tracked objects, selected-pair measurements and incident history. The sun/moon control persists your preference, follows the OS on first visit and does not restart analysis.
-
-| Light theme · analysis settings | Dark theme · analysis settings |
+| Stage | What you can inspect |
 | --- | --- |
-| ![Light ForkSight AI settings with configurable tracker, inference size and thresholds](docs/assets/screenshots/settings-light.png) | ![Dark ForkSight AI settings with the same controls and safety bounds](docs/assets/screenshots/settings-dark.png) |
+| **Ingest** | Local drag-and-drop upload, full-video decode checks, timestamps, metadata, and bounded storage. |
+| **Detect & track** | Custom YOLO11n person/forklift detections, ByteTrack or BoT-SORT identities, confidence labels, and observed trails. |
+| **Measure** | User-measured floor calibration, separation, relative motion, time to closest approach, and circular-footprint time to contact. |
+| **Investigate** | Frame-accurate replay, incident navigation, evidence screenshots, and JSON/CSV exports without rerunning inference. |
+| **Experiment** | A separate simulation lab with synthetic ground truth, clearly separated from real CCTV evidence. |
 
-Original supplied vector artwork and official orange/ink/paper colors are used unchanged. See [design system](DESIGN.md) and [functional rebrand verification](docs/forksight-rebrand.md).
+```text
+Recorded video → decode & timestamp → detect → track → calibrate & estimate motion
+                                                       ↓
+                         stored frames ← experimental pair-risk assessment
+                                                       ↓
+                                            incidents & evidence exports
+```
 
-## Validation, without overstating it
+Risk levels are **LOW / CAUTION / HIGH / UNKNOWN**. UNKNOWN is used when the evidence does not support a measured assessment. The React dashboard displays stored FastAPI/CV results; playback never invents detections or recalculates tracker IDs. [Architecture](docs/cctv-architecture.md) · [CCTV walkthrough](docs/cctv-investigation.md).
 
-Latest local verification, **22 December 2026**:
+## Research status
 
-| Check | Recorded result |
+| Area | Current evidence |
 | --- | --- |
-| Backend regression suite | **259 passing tests**, including 5 publication checks |
-| Frontend unit tests | **16 passing tests** |
-| CCTV browser workflows | **13 passing checks**, including actual local model execution |
-| Separate simulation browser workflows | **12 passing checks** |
-| Theme and playback | Both themes at 1920×1080, 1366×768 and mobile; matched image/assessment replay, persistence and active-job theme switching |
+| **V1 production default** | Frozen, hash-pinned two-class YOLO11n checkpoint; the 22 December 2026 reproduction matched cached predictions and timestamps on two development clips. |
+| **V2 candidate** | Dataset research, annotation gates, training recipe, and evaluation scripts exist. No verified V2 training corpus or trained V2 checkpoint exists; the selector keeps V2 unavailable. |
+| **Real-world accuracy** | The supplied-footage study decoded 40 videos / 5,346 frames, but real clips lack independent exhaustive boxes and track identities. Real precision, recall, tracking, and collision accuracy remain unknown. |
+| **Synthetic tracking** | Eight text-free scenarios support detector-versus-tracker diagnostics, not real-world performance claims. |
 
-These are **implementation checks, not detector accuracy or industrial safety certification**. Local reports and full-resolution QA captures are generated under ignored `outputs/`; selected publishable screenshots live under `docs/assets/`.
+Start with the [V2 status and reproduction guide](docs/v2/final-comparison.md), then the [baseline audit](docs/v2/baseline-audit.md), [dataset research](docs/v2/dataset-research.md), [dataset quality gates](docs/v2/dataset-quality.md), [tracking comparison](docs/v2/tracking-results.md), and [performance measurements](docs/v2/performance-results.md). The earlier [supplied-footage results](docs/supplied-cctv-results.md) document observed misses and limitations.
 
-The supplied footage test decoded **40 videos / 5,346 frames**. Real clips lack independent object-level ground truth, so real-world precision/recall and collision accuracy are unavailable. Forklift misses and false positives remain documented. Synthetic clips are not independent proof of real-world performance. [Read the full results and limitations →](docs/supplied-cctv-results.md)
+Training or promoting V2 requires complete human-reviewed person/forklift labels, verified capture groups, and an independent real test source. The proposed Warehouse Safety sample has not been downloaded because anonymous export requires a credential. No cloud upload or training is started by this repository.
+
+## Verify the implementation
+
+Run these from the repository root after installing dependencies:
 
 ```powershell
+$env:PYTHONPATH='src'
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 npm.cmd --prefix dashboard test
 npm.cmd --prefix dashboard run build
 ```
 
-With the local server, authorized model and required local fixtures available:
+The focused V2/CCTV suites and dashboard tests pass locally. These checks cover software behavior and data gates; they do not certify detector accuracy or safety. Browser workflows require the authorized model and local video fixtures. Generated reports and private captures remain under ignored `outputs/`.
 
-```powershell
-npm.cmd --prefix dashboard run test:theme
-npm.cmd --prefix dashboard run test:cctv
-npm.cmd --prefix dashboard run test:browser
-```
+## Interface
 
-The theme suite is read-only against existing completed archives. The other browser suites create their own test runs and require local footage; do not run them during someone else's active investigation. They are not assumed to work from a source-only clone without those inputs.
+| Light | Dark |
+| --- | --- |
+| ![Light settings view](docs/assets/screenshots/settings-light.png) | ![Dark settings view](docs/assets/screenshots/settings-dark.png) |
 
-## Project map
+The monitor keeps tracks, pair measurements, and incident history beside the video. Theme preference follows the OS on first visit and persists without restarting analysis. [Design system](DESIGN.md).
 
-```text
-dashboard/           React monitoring and investigation interface
-src/factoryshield/   FastAPI, capture, detection, tracking and research engines
-configs/             Reproducible experiment and preparation settings
-scripts/             Audits, benchmarks, evaluation and preparation commands
-notebooks/           GPU training preparation; no automatic training
-tests/               Backend, CV integration and mathematical scenario tests
-docs/                Setup, architecture, experimental results and limitations
-site/                Static GitHub Pages project guide
-```
+## Explore the repository
 
-### Go deeper
+| Path | Contents |
+| --- | --- |
+| `dashboard/` | React monitoring and investigation interface |
+| `src/factoryshield/` | FastAPI, video processing, tracking, risk, and research modules |
+| `configs/` | Model registry, taxonomy, and experiment settings |
+| `scripts/` and `notebooks/` | Audits, dataset preparation, evaluation, and optional GPU training workflow |
+| `tests/` | Backend, CV integration, and mathematical scenario tests |
+| `docs/` and `site/` | Technical documentation and static project guide |
 
-- **Use the application:** [CCTV walkthrough](docs/cctv-investigation.md) · [Documentation index](docs/README.md)
-- **Understand the system:** [Architecture and reference review](docs/cctv-architecture.md) · [Tracking](docs/phase3-tracking.md) · [Calibration](docs/phase4-calibration.md)
-- **Understand the mathematics:** [Motion estimation](docs/phase5-motion.md) · [Experimental risk engine](docs/phase6-collision-risk.md)
-- **Reproduce research:** [Model benchmark guide](docs/benchmarking.md) · [Phase 2F results](docs/phase2f-results.md) · [Dataset audit](docs/dataset-audit-2026-12-20.md)
-- **Follow development:** [Detailed implementation history](docs/implementation-history.md) · [GitHub publication notes](docs/github-publication.md)
+For a guided tour, use the [documentation index](docs/README.md). For implementation details, see [tracking](docs/phase3-tracking.md), [calibration](docs/phase4-calibration.md), [motion](docs/phase5-motion.md), and the [experimental risk engine](docs/phase6-collision-risk.md).
 
 ## Licensing and attribution
 
-No project-wide open-source license has been selected yet; public availability alone is not a reuse grant. Dependencies, model weights, datasets, screenshots and supplied brand assets retain their own terms. In particular, review Ultralytics' licensing before distribution or commercial use. See [third-party notices](THIRD_PARTY_NOTICES.md), [image credits](docs/assets/README.md) and the [brand asset manifest](dashboard/public/assets/brand/asset-manifest.json).
+No project-wide open-source license has been selected; public availability alone is not a reuse grant. Dependencies, weights, datasets, screenshots, and brand assets retain their own terms. Review Ultralytics' terms before redistribution or commercial use. See [third-party notices](THIRD_PARTY_NOTICES.md), [image credits](docs/assets/README.md), and the [brand asset manifest](dashboard/public/assets/brand/asset-manifest.json).
 
-**ForkSight AI is an investigation and research tool—not a validated industrial safety system. UNKNOWN is not safe.**
+**ForkSight AI is an investigation and research tool. UNKNOWN is not safe.**

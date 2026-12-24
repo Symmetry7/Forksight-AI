@@ -15,6 +15,7 @@ from factoryshield.cctv_store import utc_now
 from factoryshield.dashboard_pipeline import prepare_offline_runtime
 from factoryshield.detection import create_detector
 from factoryshield.motion import MotionEstimator, project_observation
+from factoryshield.model_registry import resolve as resolve_registered_model
 from factoryshield.tracking import TrackerConfig, create_tracker
 from factoryshield.video_stream import VideoStream
 
@@ -219,15 +220,18 @@ class CCTVJobs:
             if self.prepare_runtime:
                 prepare_offline_runtime(self.store.root)
             weights = self.store.root / 'models/factoryshield_phase2e_best.pt'
-            if not weights.is_file() and self.prepare_runtime:
-                raise FileNotFoundError('Custom YOLO11n weights are missing. No automatic model download is enabled.')
             if self.prepare_runtime:
+                weights, model_record = resolve_registered_model(self.store.root, state['options'].get('model_id', 'v1'))
+                state['model_version'] = model_record
+                state['inference_backend'] = model_record['backend']
                 with weights.open('rb') as source:
                     state['model_sha256'] = hashlib.file_digest(source, 'sha256').hexdigest()
-                state['model_name'] = 'Custom YOLO11n / factoryshield_phase2e_best.pt'
+                state['model_name'] = model_record['name']
             else:
                 state['model_name'] = 'Injected test detector; not production YOLO inference'
             detector = self.detector_factory(str(weights), state['options']['confidence'], 'cpu', state['options']['image_size'])
+            if self.prepare_runtime and set(detector.supported_classes) != {'pedestrian', 'forklift'}:
+                raise ValueError('Registered CCTV model must actually support both person and forklift classes.')
             tracker_config = TrackerConfig(high_confidence=state['options']['track_high_confidence'],
                 low_confidence=state['options']['track_low_confidence'], new_track_confidence=state['options']['track_new_confidence'])
             tracker = self.tracker_factory(state['options']['tracker'], tracker_config)

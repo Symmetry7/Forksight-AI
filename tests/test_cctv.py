@@ -123,6 +123,28 @@ class CCTVTests(unittest.TestCase):
         self.assertEqual(list((self.store.directory / 'staging').glob('*.part')), [])
         self.assertEqual(len(self.store.videos()), 1)
 
+    def test_upload_reserves_each_streamed_chunk_once(self):
+        """A declared upload size is checked without charging the same bytes twice."""
+        with patch.object(self.store, 'check_space', wraps=self.store.check_space) as check:
+            self.upload()
+        self.assertEqual(check.call_args_list[0].args, ())
+        self.assertEqual(check.call_args_list[1].args, (len(self.video_bytes),))
+
+    def test_selected_model_does_not_require_v1_weights(self):
+        """A verified candidate can run when the frozen V1 file is absent locally."""
+        video = self.upload()
+        weights = self.root / 'models/candidate.pt'
+        weights.parent.mkdir()
+        weights.write_bytes(b'candidate fixture')
+        record = {'id': 'v2', 'name': 'V2 fixture', 'backend': 'pytorch-cpu'}
+        self.jobs.prepare_runtime = True
+        with (patch('factoryshield.cctv_analysis.prepare_offline_runtime'),
+              patch('factoryshield.cctv_analysis.resolve_registered_model', return_value=(weights, record)),
+              patch.object(ControlledDetector, 'supported_classes', {'pedestrian', 'forklift'}, create=True)):
+            session = self.wait(self.start(video, model_id='v2'))
+        self.assertEqual(session['status'], 'completed', session['error'])
+        self.assertEqual(session['model_version']['id'], 'v2')
+
     def test_size_storage_origin_and_validation_bounds(self):
         """Reject excessive bytes, cross-origin mutation, invalid thresholds and missing source IDs."""
         self.store.max_upload_bytes = 5

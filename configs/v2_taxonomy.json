@@ -1,0 +1,17 @@
+{
+  "classes": ["person", "forklift"],
+  "forklift_includes": ["counterbalance", "electric counterbalance", "diesel counterbalance", "reach truck with rigid mast and fork carriage"],
+  "excluded_until_separately_reviewed": ["walk-behind stacker", "pallet truck", "telehandler", "tractor", "crane", "excavator", "car", "truck"],
+  "box_convention": "Tight axis-aligned visible extent of body, overhead guard, mast and visible forks. Exclude carried pallet/load and operator from forklift extent; annotate visible operator separately as person. Do not hallucinate occluded extent.",
+  "person_roles": ["walking_or_standing", "seated_operator", "unknown"],
+  "ambiguous_objects": "Quarantine the full frame until an expert resolves ambiguous class/extent; do not remove an ambiguous box and retain its pixels as ordinary background.",
+  "coverage_axes": {
+    "type": ["counterbalance", "electric", "diesel", "reach_truck", "loaded", "unloaded", "seated_operator", "multiple_manufacturers"],
+    "color": ["yellow", "orange", "red", "blue", "green", "white", "dark", "weathered"],
+    "view": ["front", "rear", "left", "right", "diagonal", "overhead", "high_cctv", "low_angle", "distant", "truncated", "entering", "leaving"],
+    "environment": ["warehouse", "factory", "loading_dock", "logistics_center", "narrow_aisle", "outdoor_yard", "parking", "intersection"],
+    "condition": ["low_light", "harsh_light", "shadow", "reflection", "motion_blur", "compression", "low_resolution", "dust", "occlusion", "crowded"],
+    "worker": ["ordinary_clothes", "hi_vis", "helmet", "no_ppe", "walking", "standing", "seated", "occluded", "group", "carrying"],
+    "negative": ["yellow_bollard", "rack", "machinery", "truck", "car", "tractor", "excavator", "crane", "pallet_stack", "empty_aisle", "mannequin", "reflection", "shadow"]
+  }
+}

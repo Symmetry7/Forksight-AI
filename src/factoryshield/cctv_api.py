@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from factoryshield.calibration import CalibrationError
 from factoryshield.cctv_analysis import CCTVJobs
 from factoryshield.cctv_store import CCTVStore, safe_filename
+from factoryshield.model_registry import catalog
 
 
 class AnalysisOptions(BaseModel):
@@ -24,6 +25,7 @@ class AnalysisOptions(BaseModel):
     video_id: str = Field(min_length=1, max_length=40)
     workflow: Literal['progressive', 'process_first'] = 'process_first'
     tracker: Literal['bytetrack', 'botsort'] = 'bytetrack'
+    model_id: str = Field(default='v1', min_length=1, max_length=64)
     confidence: float = Field(default=.1, ge=0, le=1)
     image_size: Literal[640, 960] = 640
     track_low_confidence: float = Field(default=.1, ge=0, le=1)
@@ -69,9 +71,10 @@ def attach_cctv(application, jobs, legacy=None, gate=None):
     @application.get('/api/cctv/library')
     def library():
         """Return persistent sources, analysis sessions and measured local storage usage."""
-        return {'videos': store.videos(), 'sessions': store.sessions(), 'limits': store.limits(),
+        models = catalog(store.root)
+        return {'videos': store.videos(), 'sessions': store.sessions(), 'limits': store.limits(), 'models': models,
                 'runtime': {'model': 'Custom YOLO11n', 'device': 'cpu',
-                    'weights_available': (store.root / 'models/factoryshield_phase2e_best.pt').is_file()}}
+                    'weights_available': any(model['id'] == 'v1' and model['available'] for model in models)}}
 
     @application.post('/api/cctv/videos', status_code=201)
     async def upload(request: Request, filename: str):
@@ -89,15 +92,14 @@ def attach_cctv(application, jobs, legacy=None, gate=None):
             declared = request.headers.get('content-length')
             if declared and (not declared.isdecimal() or int(declared) > store.max_upload_bytes):
                 raise HTTPException(413, 'The file exceeds the 256 MiB per-video upload limit.')
-            store.check_space(int(declared or 0))
+            store.check_space()
             received = 0
             with staging.open('xb') as destination:
                 async for chunk in request.stream():
                     received += len(chunk)
                     if received > store.max_upload_bytes:
                         raise HTTPException(413, 'Upload exceeded the configured per-video byte limit.')
-                    if received and received % (8 * 1024 ** 2) < len(chunk):
-                        store.check_space(len(chunk))
+                    store.check_space(len(chunk))
                     await run_in_threadpool(destination.write, chunk)
             if received == 0 or declared and received != int(declared):
                 raise HTTPException(400, 'Upload was empty or interrupted before all declared bytes arrived.')

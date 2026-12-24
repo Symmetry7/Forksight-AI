@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "default": "v1",
+  "models": [
+    {
+      "id": "v1",
+      "name": "V1 · Custom YOLO11n",
+      "path": "models/factoryshield_phase2e_best.pt",
+      "sha256": "e7b3e62262a9805018fa3dc385b5a6e937ed81be60cba86c554fb71fcf3bad78",
+      "architecture": "YOLO11n",
+      "backend": "pytorch-cpu",
+      "status": "frozen_baseline",
+      "classes": ["person", "forklift"],
+      "training_dataset": "Phase 2E; 799 train / 197 validation images",
+      "evidence": "docs/phase2f-results.md"
+    },
+    {
+      "id": "v2",
+      "name": "V2 · Awaiting verified training",
+      "path": "models/forksight_v2_best.pt",
+      "sha256": null,
+      "architecture": "YOLO11n candidate",
+      "backend": "pytorch-cpu",
+      "status": "not_trained",
+      "classes": ["person", "forklift"],
+      "training_dataset": null,
+      "evidence": null
+    }
+  ]
+}

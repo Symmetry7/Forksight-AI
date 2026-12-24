@@ -6,12 +6,26 @@ import { bytes, clock, number } from './format';
 import { useCCTV } from './useCCTV';
 import { Brand, ThemeToggle } from '../Brand';
 
-const DEFAULT_OPTIONS = { confidence: .1, tracker: 'bytetrack', image_size: 640,
+const DEFAULT_OPTIONS = { model_id: 'v1', confidence: .1, tracker: 'bytetrack', image_size: 640,
   track_low_confidence: .1, track_high_confidence: .25, track_new_confidence: .3,
   position_uncertainty_m: .2, velocity_uncertainty_m_s: .2, forklift_radius_m: 1, pedestrian_radius_m: .35 };
 const NAVIGATION = [['monitor', 'Video analysis', 'monitor'], ['library', 'Video library', 'overview'],
   ['incidents', 'Incident history', 'events'], ['analytics', 'Analytics', 'analytics'],
   ['calibration', 'Floor calibration', 'calibration'], ['settings', 'Settings', 'settings']];
+
+/** Select a hash-registered model for future jobs while retaining the current session's original version. */
+function ModelSelector({ options, setOptions, library, session }) {
+  const models = library?.models || [];
+  return <section className="analysis-settings"><div className="section-title"><h2>Model version</h2></div>
+    <div className="cctv-settings-grid"><label>Model for new analyses<select aria-label="Model for new analyses" value={options.model_id || 'v1'} onChange={event => setOptions({ ...options, model_id: event.target.value })}>
+      {models.length ? models.map(model => <option key={model.id} value={model.id} disabled={!model.available}>{model.name}{model.available ? '' : ' · unavailable'}</option>) : <option value="v1">V1 · Custom YOLO11n</option>}
+    </select></label></div>
+    <p>Current record: {session?.model_name || 'No analysis selected'} · {session?.inference_backend || (session ? 'CPU · legacy record' : 'CPU')}.</p>
+    {session?.model_sha256 && <p>Weight SHA-256: <code style={{ overflowWrap: 'anywhere' }}>{session.model_sha256}</code></p>}
+    {options.confidence > options.track_low_confidence && <p role="status">Detector confidence exceeds the tracker’s low threshold. Low-confidence association candidates will be discarded.</p>}
+    <p>V1 remains the default. V2 requires verified training and comparative evaluation before it becomes available.</p>
+  </section>;
+}
 
 /** Configure the existing detector/association and experimental risk bounds without rewriting any CV implementation. */
 function AnalysisSettings({ options, setOptions, library }) {
@@ -93,7 +107,7 @@ export function CCTVApp() {
         {section === 'library' && <SourceLibrary library={library} selectVideo={identifier => { archive.selectVideo(identifier); navigate('monitor'); }} removeVideo={removeVideo} busy={busy || working} />}
         {section === 'incidents' && <EventHistory events={events} session={session} onIncident={jump} showEvidence={setEvidence} onError={setError} />}
         {section === 'calibration' && <CalibrationEditor video={video} mutate={archive.mutate} onError={setError} />}
-        {section === 'settings' && <AnalysisSettings options={options} setOptions={setOptions} library={library} />}
+        {section === 'settings' && <><ModelSelector options={options} setOptions={setOptions} library={library} session={session} /><AnalysisSettings options={options} setOptions={setOptions} library={library} /></>}
         {section === 'analytics' && <AnalysisSummary session={session} events={events} />}
         <footer className="cctv-footer"><span>{library?.runtime?.model || 'Custom YOLO11n'}<span className="separate">·</span>{session?.options.tracker === 'botsort' ? 'BoT-SORT' : 'ByteTrack'}<span className="separate">·</span>CPU<span className="separate">·</span>Local processing</span><span>Industrial safety performance is not validated. UNKNOWN is not safe.</span><a href="https://github.com/heydamir/unslop" target="_blank" rel="noreferrer" className="workflow-credit">Design workflow: Unslop</a></footer>
       </main>

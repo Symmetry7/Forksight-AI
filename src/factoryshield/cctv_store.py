@@ -9,6 +9,7 @@ import shutil
 import sqlite3
 from statistics import median
 import threading
+from time import monotonic
 import uuid
 
 import cv2
@@ -69,6 +70,9 @@ class CCTVStore:
         self.max_storage_bytes = max_storage_bytes
         self.min_free_bytes = min_free_bytes
         self.upload_lock = threading.Lock()
+        self._budget_lock = threading.Lock()
+        self._reserved_bytes = 0
+        self._budget_checked_at = 0.0
         staging = self.directory / 'staging'
         if staging.is_dir():
             for abandoned in staging.glob('*.part'):
@@ -119,11 +123,28 @@ class CCTVStore:
         return total
 
     def check_space(self, incoming=0):
-        """Reserve disk headroom and enforce an application budget before committing more data."""
-        if self.used_bytes() + incoming > self.max_storage_bytes:
-            raise ValueError("ForkSight AI storage limit reached. Delete an old video and its analyses in the library.")
-        if shutil.disk_usage(self.directory).free - incoming < self.min_free_bytes:
-            raise ValueError("Insufficient disk space. Keep at least 2 GiB free outside the ForkSight AI archive.")
+        """Reserve bounded write credit under a lock; reconcile disk usage at least every five seconds.
+
+        Positive reservations are consumed before writing, including conservative SQLite
+        overhead supplied by callers. Failed writes do not refund credit. A zero-byte
+        check forces reconciliation at job/upload boundaries. Only this store may write
+        into its managed archive; external edits require a fresh zero-byte check.
+        """
+        if type(incoming) is not int or incoming < 0:
+            raise ValueError('Incoming storage reservation must be nonnegative integer bytes.')
+        with self._budget_lock:
+            now = monotonic()
+            if incoming == 0 or incoming > self._reserved_bytes or now - self._budget_checked_at >= 5:
+                available = self.max_storage_bytes - self.used_bytes()
+                self._reserved_bytes = min(16 * 1024 ** 2, available)
+                self._budget_checked_at = now
+                if incoming > self._reserved_bytes and incoming <= available:
+                    self._reserved_bytes = incoming
+            if incoming > self._reserved_bytes:
+                raise ValueError("ForkSight AI storage limit reached. Delete an old video and its analyses in the library.")
+            if shutil.disk_usage(self.directory).free - incoming < self.min_free_bytes:
+                raise ValueError("Insufficient disk space. Keep at least 2 GiB free outside the ForkSight AI archive.")
+            self._reserved_bytes -= incoming
 
     def limits(self):
         """Expose real local upload/storage limits and current usage for actionable frontend errors."""
@@ -260,6 +281,9 @@ class CCTVStore:
                  'progress': 0, 'throughput_fps': None, 'inference_ms': None, 'eta_s': None, 'error': None,
                  'valid_tracking_observations': 0, 'reliable_motion_observations': 0, 'risk_frames': {},
                  'partial': True, 'identity_scope': 'session-local detector/tracker IDs; not cross-session identities'}
+        state['configuration_warnings'] = (
+            ['Detector confidence exceeds tracker low threshold; low-score association candidates are discarded.']
+            if options.get('confidence', .1) > options.get('track_low_confidence', .1) else [])
         with self.connect() as connection:
             connection.execute('INSERT INTO sessions VALUES(?,?,?,?)', (identifier, video_id, serialize(state), state['created_utc']))
         self.managed(f'sessions/{identifier}/frames').mkdir(parents=True)
