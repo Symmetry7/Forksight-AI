@@ -120,6 +120,6 @@ For a guided tour, use the [documentation index](docs/README.md). For implementa
 
 ## Licensing and attribution
 
-No project-wide open-source license has been selected; public availability alone is not a reuse grant. Dependencies, weights, datasets, screenshots, and brand assets retain their own terms. Review Ultralytics' terms before redistribution or commercial use. See [third-party notices](THIRD_PARTY_NOTICES.md), [image credits](docs/assets/README.md), and the [brand asset manifest](dashboard/public/assets/brand/asset-manifest.json).
+Original project code and project-authored documentation are licensed for **noncommercial research only** under the [ForkSight AI Research-Only Noncommercial License](LICENSE.md). This is a restricted, source-available license, not an OSI-approved open-source license. Dependencies, weights, datasets, screenshots, and brand assets retain their own terms. Review Ultralytics' terms before redistribution or commercial use. See [third-party notices](THIRD_PARTY_NOTICES.md), [image credits](docs/assets/README.md), and the [brand asset manifest](dashboard/public/assets/brand/asset-manifest.json).
 
 **ForkSight AI is an investigation and research tool. UNKNOWN is not safe.**

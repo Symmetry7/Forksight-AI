@@ -2,10 +2,12 @@
 
 ## Project code
 
-A project-wide license has not been chosen. Do not infer MIT, Apache or another
-license from repository visibility. This file is a notice, not a substitute
-license or legal determination. Review all applicable terms before reuse,
-distribution or commercial deployment.
+Original project code and project-authored documentation are offered under the
+[ForkSight AI Research-Only Noncommercial License](LICENSE.md), only where the
+copyright holders can grant those rights. It is a source-available, restricted
+license, not an OSI-approved open-source license. Repository visibility does not
+grant rights to third-party material. Review all applicable terms before use or
+distribution.
 
 ## Runtime dependencies
 
