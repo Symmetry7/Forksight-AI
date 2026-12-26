@@ -26,10 +26,13 @@ class PublicationTests(unittest.TestCase):
     """Protect the public documentation boundary without touching private datasets or inference jobs."""
 
     def test_readme_starts_with_supplied_theme_aware_logo(self):
-        """Require the exact supplied vector paths before the README's first heading."""
+        """Accept the centered wrapper and require supplied theme vectors before the first heading."""
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        introduction = readme.split('# Industrial CCTV', 1)[0]
-        self.assertTrue(introduction.startswith('<picture>'))
+        heading = re.search(r'(?m)^#{1,6}\s|<h[1-6]\b', readme)
+        self.assertIsNotNone(heading)
+        introduction = readme[:heading.start()]
+        self.assertRegex(introduction, r'^<p align="center">\s*<picture>')
+        self.assertNotRegex(introduction, r'(?m)^#{1,6} ')
         for suffix in ('Light', 'Dark'):
             path = f'dashboard/public/assets/brand/logos/ForkSight-AI-Horizontal-On-{suffix}.svg'
             self.assertIn(path, introduction)
@@ -37,11 +40,23 @@ class PublicationTests(unittest.TestCase):
 
     def test_new_documentation_links_resolve(self):
         """Validate relative Markdown targets on the published front door and index."""
-        for document in (ROOT / 'README.md', ROOT / 'docs' / 'README.md'):
+        for document in (ROOT / 'README.md', ROOT / 'docs' / 'README.md', ROOT / 'THIRD_PARTY_NOTICES.md'):
             for reference in re.findall(r'\]\(([^)]+)\)', document.read_text(encoding='utf-8')):
                 if reference.startswith(('https://', 'http://', '#')):
                     continue
                 self.assertTrue((document.parent / reference.split('#')[0]).is_file(), reference)
+
+    def test_readme_gallery_keeps_supplied_images_separate_from_model_evidence(self):
+        """Require all supplied references and preserve the third-party attribution boundary."""
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        credits = (ROOT / 'docs/assets/README.md').read_text(encoding='utf-8')
+        for filename in ('warehouse-annotated.jpg', 'warehouse-overview.jpg', 'warehouse-zones-intenseye.jpg'):
+            reference = f'docs/assets/references/{filename}'
+            self.assertIn(reference, readme)
+            self.assertTrue((ROOT / reference).is_file())
+            self.assertIn(filename, credits)
+        self.assertIn('not outputs or validated results from this project', readme)
+        self.assertIn('Intenseye watermark retained', readme)
 
     def test_static_build_has_resolvable_local_references(self):
         """Build named public assets only and check the website's real links and images."""

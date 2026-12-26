@@ -32,7 +32,7 @@ def resolve(root, identifier):
     """Verify actual checkpoint bytes before starting an analysis and freeze the registry record."""
     record = next((item for item in catalog(root) if item['id'] == identifier), None)
     if not record or not record['available']:
-        raise ValueError('Requested model is unavailable or has not completed verified training/evaluation.')
+        raise ValueError('Requested model is missing, tampered or unavailable for verified evaluation; no automatic download.')
     path = Path(root) / record['path']
     if file_sha256(path) != record['sha256']:
         raise ValueError('Model bytes differ from the registered checkpoint hash.')

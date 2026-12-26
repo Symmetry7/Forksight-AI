@@ -264,7 +264,30 @@ class CCTVTests(unittest.TestCase):
         state = self.wait(self.start(video))
         self.assertEqual(state['status'], 'error')
         self.assertEqual(state['processed_frames'], 0)
-        self.assertIn('Injected model failure', state['error'])
+        self.assertNotIn('Injected model failure', state['error'])
+        self.assertIn('server log', state['error'])
+
+    def test_upload_errors_hide_private_paths_and_use_configured_byte_limit(self):
+        self.store.max_upload_bytes = 123
+        response = self.client.post('/api/cctv/videos?filename=fixture.avi', content=self.video_bytes)
+        self.assertEqual(response.status_code, 413)
+        self.assertIn('123 byte', response.json()['detail'])
+        self.store.max_upload_bytes = len(self.video_bytes) + 1
+        for error in [OSError('C:/private/source.mp4'), ValueError('C:/private/source.mp4')]:
+            with patch.object(self.store, 'validate_upload', side_effect=error), self.assertLogs('factoryshield.cctv_api', level='ERROR'):
+                response = self.client.post('/api/cctv/videos?filename=fixture.avi', content=self.video_bytes)
+            self.assertEqual(response.status_code, 400)
+            self.assertNotIn('private', response.text)
+            self.assertNotIn(type(error).__name__, response.text)
+            self.assertIn('server log', response.text)
+
+    def test_calibration_exposes_unverified_provenance_and_fit_diagnostics(self):
+        record = self.calibrate(self.upload())['calibration']
+        self.assertIn('not independently verified', record['warning'])
+        self.assertEqual(record['description']['provenance'], 'user_measured_unverified')
+        self.assertEqual(record['description']['fit']['inliers'], 4)
+        self.assertEqual(record['description']['fit']['control_points'], 4)
+        self.assertGreaterEqual(record['description']['fit']['all_control_rms_px'], 0)
 
     def test_unverified_timing_withholds_motion_even_with_floor_references(self):
         """An unavailable capture timebase must not become reliable velocity merely because a homography exists."""

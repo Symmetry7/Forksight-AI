@@ -5,6 +5,9 @@ import { Player } from './Player';
 import { bytes, clock, number } from './format';
 import { useCCTV } from './useCCTV';
 import { Brand, ThemeToggle } from '../Brand';
+import { ModelSelector } from './ModelSelector';
+import { AnalysisSettings } from './AnalysisSettings';
+import { AnalysisSummary } from './AnalysisSummary';
 
 const DEFAULT_OPTIONS = { model_id: 'v1', confidence: .1, tracker: 'bytetrack', image_size: 640,
   track_low_confidence: .1, track_high_confidence: .25, track_new_confidence: .3,
@@ -13,34 +16,6 @@ const NAVIGATION = [['monitor', 'Video analysis', 'monitor'], ['library', 'Video
   ['incidents', 'Incident history', 'events'], ['analytics', 'Analytics', 'analytics'],
   ['calibration', 'Floor calibration', 'calibration'], ['settings', 'Settings', 'settings']];
 
-/** Select a hash-registered model for future jobs while retaining the current session's original version. */
-function ModelSelector({ options, setOptions, library, session }) {
-  const models = library?.models || [];
-  return <section className="analysis-settings"><div className="section-title"><h2>Model version</h2></div>
-    <div className="cctv-settings-grid"><label>Model for new analyses<select aria-label="Model for new analyses" value={options.model_id || 'v1'} onChange={event => setOptions({ ...options, model_id: event.target.value })}>
-      {models.length ? models.map(model => <option key={model.id} value={model.id} disabled={!model.available}>{model.name}{model.available ? '' : ' · unavailable'}</option>) : <option value="v1">V1 · Custom YOLO11n</option>}
-    </select></label></div>
-    <p>Current record: {session?.model_name || 'No analysis selected'} · {session?.inference_backend || (session ? 'CPU · legacy record' : 'CPU')}.</p>
-    {session?.model_sha256 && <p>Weight SHA-256: <code style={{ overflowWrap: 'anywhere' }}>{session.model_sha256}</code></p>}
-    {options.confidence > options.track_low_confidence && <p role="status">Detector confidence exceeds the tracker’s low threshold. Low-confidence association candidates will be discarded.</p>}
-    <p>V1 remains the default. V2 requires verified training and comparative evaluation before it becomes available.</p>
-  </section>;
-}
-
-/** Configure the existing detector/association and experimental risk bounds without rewriting any CV implementation. */
-function AnalysisSettings({ options, setOptions, library }) {
-  const fields = [['Detection confidence', 'confidence', 0, 1, .05], ['Tracker low threshold', 'track_low_confidence', 0, 1, .05],
-    ['Tracker high threshold', 'track_high_confidence', 0, 1, .05], ['New identity threshold', 'track_new_confidence', 0, 1, .05],
-    ['Position uncertainty (m)', 'position_uncertainty_m', 0, 1, .05], ['Velocity uncertainty (m/s)', 'velocity_uncertainty_m_s', 0, 1.5, .05],
-    ['Forklift circular radius (m)', 'forklift_radius_m', .1, 3, .1], ['Worker circular radius (m)', 'pedestrian_radius_m', .1, 1, .05]];
-  return <section className="analysis-settings"><div className="section-title"><h2>New analysis settings</h2><span>Existing sessions are not changed</span></div><div className="settings-explanation"><p>Custom YOLO11n and class-aware tracking run locally on CPU. Lowering thresholds can increase false positives; it does not establish forklift recall.</p><p>Track low &lt; high ≤ new identity. Bounds above 0.5 m position or 0.75 m/s velocity cause the existing risk engine to abstain. Circular footprints do not accurately model forks, loads or body orientation.</p></div><div className="cctv-settings-grid"><label>Tracker<select value={options.tracker} onChange={event => setOptions({ ...options, tracker: event.target.value })}><option value="bytetrack">ByteTrack</option><option value="botsort">BoT-SORT</option></select></label><label>Inference size<select value={options.image_size} onChange={event => setOptions({ ...options, image_size: Number(event.target.value) })}><option value="640">640 px</option><option value="960">960 px · slower on CPU</option></select></label>{fields.map(([label, name, minimum, maximum, step]) => <label key={name}>{label}<input type="number" min={minimum} max={maximum} step={step} value={options[name]} onChange={event => setOptions({ ...options, [name]: event.target.value === '' ? '' : Number(event.target.value) })} /></label>)}</div><div className="storage-summary"><h3>Local storage budget</h3><p>{bytes(library?.limits.used_bytes)} used / {bytes(library?.limits.max_storage_bytes)} application limit · {bytes(library?.limits.free_bytes)} disk free.</p><p>Per upload: {bytes(library?.limits.max_upload_bytes)}, 10 minutes, 18,000 frames. The archive reserves 2 GiB of free disk space. Deleting an uploaded source is explicit.</p></div></section>;
-}
-
-/** Report measured processing/observation counts with scope, not invented detector accuracy or safety probabilities. */
-function AnalysisSummary({ session, events }) {
-  if (!session) return <div className="workspace-empty"><Icon name="analytics" /><h2>No analysis selected</h2><p>Process an uploaded video to inspect its recorded performance and evidence coverage.</p></div>;
-  return <section className="analysis-summary"><div className="section-title"><h2>{session.filename}</h2><span>{session.status} · {session.id.slice(0, 8)}</span></div><dl className="summary-ledger"><div><dt>Analyzed frames</dt><dd>{session.processed_frames} / {session.total_frames}{session.partial ? ' · partial record' : ''}</dd></div><div><dt>Measured throughput</dt><dd>{number(session.throughput_fps, 2, ' FPS')}</dd></div><div><dt>Latest inference latency</dt><dd>{number(session.inference_ms, 2, ' ms')}</dd></div><div><dt>Observed track samples</dt><dd>{session.valid_tracking_observations}</dd></div><div><dt>Reliable motion samples</dt><dd>{session.reliable_motion_observations}</dd></div><div><dt>Recorded transitions</dt><dd>{events.length}</dd></div><div><dt>Recorded HIGH / CAUTION frames</dt><dd>{session.risk_frames.HIGH || 0} / {session.risk_frames.CAUTION || 0}</dd></div><div><dt>UNKNOWN frames</dt><dd>{session.risk_frames.UNKNOWN || 0}</dd></div><div><dt>Calibration</dt><dd>{session.calibration ? `User measured · ${session.calibration.version.slice(0, 8)} · unverified` : 'Absent · metric assessment unavailable'}</dd></div></dl><div className="summary-limitations"><h3>Interpretation limits</h3><p>Track samples are observations, not verified correct identities. These counts do not measure detector recall, IDF1 or collision-detection accuracy. Throughput includes decoding, model startup, tracking and persistence, not just neural inference.</p><p>The earlier diagnostic windows had zero forklift recall and zero forklift IDF1, with shelving false positives. A missing forklift cannot produce a reliable conflict assessment. Uploaded footage has no independently verified provenance or annotations.</p><p>Timebase: {session.metadata.timestamp_basis}. Unverified decoder timing withholds motion and metric risk. Lens distortion and actual floor contacts are not independently verified. No accident probability or deployment-readiness claim is made.</p></div><div className="export-actions"><a href={`/api/cctv/sessions/${session.id}/export/json`} download>Export analysis record<Icon name="download" /></a><a href={`/api/cctv/sessions/${session.id}/export/csv`} download>Export incident CSV<Icon name="download" /></a></div></section>;
-}
 
 /** Compose the real upload→analysis→stored replay→incident investigation workflow around a dominant CCTV feed. */
 export function CCTVApp() {

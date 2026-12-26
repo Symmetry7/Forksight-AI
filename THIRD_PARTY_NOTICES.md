@@ -9,6 +9,17 @@ license, not an OSI-approved open-source license. Repository visibility does not
 grant rights to third-party material. Review all applicable terms before use or
 distribution.
 
+## License compatibility note
+
+The custom research-only noncommercial license covers original project code
+and project-authored documentation only. Ultralytics is offered under AGPL-3.0
+or separate enterprise terms. Distribution of a combined work may be governed
+by AGPL obligations, including applicable network-source obligations; the
+project's additional noncommercial restriction does not resolve compatibility.
+Model weights retain their separate terms. Compatibility remains unresolved:
+obtain legal review before redistribution or commercial use. This note records
+an open issue and does not change any license or provide legal advice.
+
 ## Runtime dependencies
 
 - **Ultralytics:** the YOLO library has AGPL-3.0 and enterprise licensing options.

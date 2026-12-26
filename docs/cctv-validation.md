@@ -1,5 +1,9 @@
 # CCTV implementation validation
 
+Historical snapshot below. For the latest commands, verification date and
+results, see [progress.md](../progress.md). The original twelve-check workflow
+and the later thirteen-check branding review describe different dated scopes.
+
 Current branding, theme and playback regression evidence is recorded in
 [ForkSight AI verification](forksight-rebrand.md). This page preserves the
 earlier implementation results rather than rewriting historical benchmarks.

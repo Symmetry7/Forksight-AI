@@ -14,6 +14,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#what-it-does">Features</a> ·
+  <a href="#warehouse-reference-gallery">Gallery</a> ·
   <a href="#research-status">Research status</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="https://symmetry7.github.io/Forksight-AI/">Project guide</a>
@@ -71,6 +72,31 @@ Recorded video → decode & timestamp → detect → track → calibrate & estim
 
 Risk levels are **LOW / CAUTION / HIGH / UNKNOWN**. UNKNOWN is used when the evidence does not support a measured assessment. The React dashboard displays stored FastAPI/CV results; playback never invents detections or recalculates tracker IDs. [Architecture](docs/cctv-architecture.md) · [CCTV walkthrough](docs/cctv-investigation.md).
 
+## Warehouse reference gallery
+
+Warehouse views illustrating the setting for forklift–worker investigation.
+These user-supplied references are separate from the ForkSight AI application capture above;
+their annotations are not outputs or validated results from this project.
+
+<p align="center">
+  <img src="docs/assets/references/warehouse-overview.jpg" alt="Elevated warehouse view showing a forklift carrying a pallet and people between stacked goods" width="960">
+  <br>
+  <sub>Aisles, occlusion and shared working space — the context behind the investigation workflow.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/assets/references/warehouse-annotated.jpg" alt="User-supplied reference with pre-existing red and green boxes around people and a forklift" width="460"></td>
+    <td width="50%" align="center"><img src="docs/assets/references/warehouse-zones-intenseye.jpg" alt="Intenseye-watermarked reference showing pre-existing person pose outlines and colored warehouse zones" width="460"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Objects in a shared aisle</strong><br><sub>Supplied bounding-box illustration.</sub></td>
+    <td align="center"><strong>People and vehicle zones</strong><br><sub>Third-party illustration; Intenseye watermark retained.</sub></td>
+  </tr>
+</table>
+
+[Image sources and publication scope](docs/assets/README.md#user-supplied-warehouse-references).
+
 ## Research status
 
 | Area | Current evidence |
@@ -95,7 +121,29 @@ npm.cmd --prefix dashboard test
 npm.cmd --prefix dashboard run build
 ```
 
-The focused V2/CCTV suites and dashboard tests pass locally. These checks cover software behavior and data gates; they do not certify detector accuracy or safety. Browser workflows require the authorized model and local video fixtures. Generated reports and private captures remain under ignored `outputs/`.
+Last verification: 26 December 2026; commands and results are recorded in
+[progress.md](progress.md). CI runs the full backend suite, frontend unit tests,
+production build, publication checks and static site build. Backend fixtures do
+not require private weights or footage; the real tracker adapters require the
+pinned Ultralytics/LAP dependencies. These checks cover software behavior and
+data gates; they do not certify detector accuracy or safety.
+
+Playwright workflows remain manual: `npm.cmd --prefix dashboard run test:cctv`
+and `test:theme` need a live loopback server, authorized local weights and video
+fixtures. `test:publication` needs the built static guide served on port 8088.
+Generated reports and private captures remain under ignored `outputs/`.
+
+Run the dashboard from this source checkout with an editable install and a
+built `dashboard/dist`; a wheel does not bundle the model registry or frontend.
+[requirements.lock.txt](requirements.lock.txt) captures the exact tested Windows
+Python 3.13 environment, including `torch==2.16.0`. It is a version snapshot,
+not a portable hash-locked resolver output; Linux CI installs the pinned direct
+requirements and resolves platform-specific transitive dependencies.
+
+The root `yolo11n.pt` / `yolo11s.pt` files, if present, are legacy CLI/benchmark
+aliases. Uploaded-video analysis and the legacy video lab both use the
+hash-registered custom checkpoint. These local files are not removed by setup.
+See [configuration roles](configs/README.md) for archival research plans.
 
 ## Interface
 
@@ -123,3 +171,6 @@ For a guided tour, use the [documentation index](docs/README.md). For implementa
 Original project code and project-authored documentation are licensed for **noncommercial research only** under the [ForkSight AI Research-Only Noncommercial License](LICENSE.md). This is a restricted, source-available license, not an OSI-approved open-source license. Dependencies, weights, datasets, screenshots, and brand assets retain their own terms. Review Ultralytics' terms before redistribution or commercial use. See [third-party notices](THIRD_PARTY_NOTICES.md), [image credits](docs/assets/README.md), and the [brand asset manifest](dashboard/public/assets/brand/asset-manifest.json).
 
 **ForkSight AI is an investigation and research tool. UNKNOWN is not safe.**
+
+Redistribution and commercial use require legal review of the unresolved
+[license compatibility note](THIRD_PARTY_NOTICES.md#license-compatibility-note).

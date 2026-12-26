@@ -9,6 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  # Playwright remains manual: live local server, authorized weights and video fixtures required.
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+      YOLO_OFFLINE: 'true'
+      YOLO_AUTOINSTALL: 'false'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: python -m pip install -r requirements-dashboard.txt
+      - run: python -m unittest discover -s tests -v
+
   frontend-and-publication:
     runs-on: ubuntu-latest
     steps:

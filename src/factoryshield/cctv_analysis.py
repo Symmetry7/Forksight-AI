@@ -3,6 +3,7 @@
 from dataclasses import asdict
 import hashlib
 import math
+import logging
 import threading
 from time import perf_counter
 import uuid
@@ -265,16 +266,18 @@ class CCTVJobs:
                 self.store.save_session(state)
             state.update(status='cancelled' if stop.is_set() else 'completed', partial=stop.is_set(), eta_s=None,
                          completed_utc=utc_now(), elapsed_s=perf_counter() - started)
-        except Exception as error:
-            state.update(status='error', error=f'{type(error).__name__}: {error}', partial=True, eta_s=None)
+        except Exception:
+            logging.getLogger(__name__).exception('CCTV analysis failed for session %s', state['id'])
+            state.update(status='error', error='Analysis could not finish. Retained evidence is partial; check the server log before retrying.', partial=True, eta_s=None)
         finally:
             if capture is not None:
                 capture.release()
             if tracker is not None:
                 try:
                     tracker.reset()
-                except Exception as error:
-                    state.update(status='error', error=f'Tracker cleanup failed: {type(error).__name__}', partial=True)
+                except Exception:
+                    logging.getLogger(__name__).exception('Tracker cleanup failed for session %s', state['id'])
+                    state.update(status='error', error='Analysis cleanup could not finish. Check the server log.', partial=True)
             detector = tracker = None
             self.store.save_session(state)
 

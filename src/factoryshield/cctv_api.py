@@ -1,6 +1,7 @@
 """Same-origin browser upload, processing, replay and export routes for the local CCTV investigation archive."""
 
 import csv
+import logging
 from io import StringIO
 from pathlib import Path
 from typing import Literal
@@ -14,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from factoryshield.calibration import CalibrationError
 from factoryshield.cctv_analysis import CCTVJobs
-from factoryshield.cctv_store import CCTVStore, safe_filename
+from factoryshield.cctv_store import ArchiveValidationError, CCTVStore, safe_filename
 from factoryshield.model_registry import catalog
 
 
@@ -91,14 +92,14 @@ def attach_cctv(application, jobs, legacy=None, gate=None):
         try:
             declared = request.headers.get('content-length')
             if declared and (not declared.isdecimal() or int(declared) > store.max_upload_bytes):
-                raise HTTPException(413, 'The file exceeds the 256 MiB per-video upload limit.')
+                raise HTTPException(413, f'The file exceeds the {store.max_upload_bytes:,} byte per-video upload limit.')
             store.check_space()
             received = 0
             with staging.open('xb') as destination:
                 async for chunk in request.stream():
                     received += len(chunk)
                     if received > store.max_upload_bytes:
-                        raise HTTPException(413, 'Upload exceeded the configured per-video byte limit.')
+                        raise HTTPException(413, f'The file exceeds the {store.max_upload_bytes:,} byte per-video upload limit.')
                     store.check_space(len(chunk))
                     await run_in_threadpool(destination.write, chunk)
             if received == 0 or declared and received != int(declared):
@@ -106,10 +107,11 @@ def attach_cctv(application, jobs, legacy=None, gate=None):
             return await run_in_threadpool(store.validate_upload, staging, filename, identifier)
         except HTTPException:
             raise
-        except (ValueError, CalibrationError) as error:
+        except (ArchiveValidationError, CalibrationError) as error:
             raise HTTPException(422, str(error)) from error
         except Exception as error:
-            raise HTTPException(400, f'Upload could not be committed: {type(error).__name__}. Retry with a valid video.') from error
+            logging.getLogger(__name__).exception('CCTV upload could not be committed')
+            raise HTTPException(400, 'Upload could not be committed. Check the server log and retry with a valid video.') from error
         finally:
             staging.unlink(missing_ok=True)
             store.upload_lock.release()

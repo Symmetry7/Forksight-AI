@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const origin = process.env.FORKSIGHT_SITE_URL || 'http://127.0.0.1:8088';
-const output = new URL('../../outputs/github-publication/', import.meta.url);
+const output = new URL(process.env.FACTORYSHIELD_CAPTURE_PATH || '../../outputs/github-publication/', import.meta.url);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const report = { checks: [], captures: [], pageErrors: [] };

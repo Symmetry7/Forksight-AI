@@ -1,6 +1,6 @@
 # ForkSight AI progress and evidence
 
-Updated 24 December 2026. This is a project-level record from the first
+Updated 26 December 2026. This is a project-level record from the first
 implementation through the current research workflow and publication. Historical
 test counts are dated snapshots, not a claim that every check was rerun today.
 Detailed protocols and raw local outputs are linked below; ignored `data/`,
@@ -87,7 +87,8 @@ snapshot; the detailed phase documents above preserve the earlier sequence.
 | V1 Phase 2F CPU baseline, 132 frames | Median inference 81.22 ms, p95 89.12 ms; end-to-end 11.61 FPS. | Earlier fixed benchmark settings; not a sustained camera-rate guarantee. |
 | Supplied clips, 22 December | Decode + detector about 16.71 FPS on real footage; 17.01–17.51 FPS on synthetic variants. | Excludes full archive, model load and most tracker/storage work. |
 | Browser archival runs | Real `0_te10` 3.06 FPS, `0_te11` 2.67 FPS; synthetic clip 2.48 FPS. | Complete uploaded-video analysis, per-frame JSON/JPEG and replay archive. All uncalibrated frames stayed UNKNOWN. |
-| Isolated V1 archive profile | 173 frames in 21.81 s (7.94 FPS). `check_space` 189 calls / 4.04 s; `save_frame` 173 calls / 8.60 s. | Inclusive timings overlap and cannot be summed. Storage-credit optimization has no measured post-change end-to-end speedup yet. |
+| Isolated V1 archive profile, historical | 173 frames in 21.81 s (7.94 FPS). `check_space` 189 calls / 4.04 s; `save_frame` 173 calls / 8.60 s. | Inclusive timings overlap and cannot be summed. See the dated post-change measurement below. |
+| 26 December, post-credit isolated archive | 173 frames in 14.756 s (11.731 FPS); `check_space` 189 calls / 58.10 ms; `used_bytes` 3 calls / 17.88 ms; `save_frame` 3.272 s; `save_session` 1.418 s. | Cold startup + decode/inference/tracking/archive; excludes HTTP/frontend. All frames UNKNOWN. Single short development clip; not a controlled speedup attribution or safety validation. |
 | Experimental V1 ONNX export, 58 sampled frames | PyTorch median/p95 52.65/60.33 ms; ONNX 40.41/45.62 ms. Script's prediction-parity tolerance passed. | Warm four-thread CPU adapter only; no independent accuracy result or default-backend switch. |
 
 The performance rows come from different workloads and dates. They are not a
@@ -103,6 +104,8 @@ single speedup comparison. See [Phase 2F](docs/phase2f-results.md),
 | 22 December, CCTV implementation | 254 backend tests, 11 frontend unit tests, 12 CCTV browser checks and 12 simulation browser checks. | Application behavior with local fixtures/model. |
 | 22 December, publication | 259 backend tests, 16 frontend tests and production build; three static pages checked at desktop/tablet/mobile widths; GitHub source checks and Pages deployment completed. | Publication and UI behavior. [Record](docs/github-publication.md). |
 | 24 December, V2 review | 14 V2 research tests, 14 CCTV tests, 16 dashboard tests, production dashboard build, Python compilation, JSON parsing, Git whitespace check and 26 README links. | Focused regression/data-gate validation; the combined backend rerun passed 28/28. |
+| 26 December, hardening | 286 backend tests, 21 frontend unit tests, production build; 13 CCTV and 12 legacy browser checks, 6 theme/playback groups, 2 publication groups across 9 page/viewport captures, and 2 extra input/idle-polling checks passed. | Source hardening and application behavior; all browser reports recorded zero page errors. [Commands, changes and remaining work](docs/hardening-2026-12-26.md). |
+| 26 December, README gallery follow-up | Three supplied warehouse references added with original bytes, captions and separate image credits; 6 publication checks passed. | Gallery illustrations are explicitly separated from application/model evidence. All source changes committed at the user's request; hosted CI awaits push. |
 
 `tests/test_v2_research.py` covers mapping, invalid boxes, COCO/VOC/YOLO
 conversion, grouping/split locks, review gates, file integrity, model hashes,

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { presentState } from './presentation';
+import { pollInterval, retainEqual } from './polling';
 
 export const INITIAL_CONFIG = {
   mode: 'simulation', scenario: 'crossing', source_id: 'warehouse_camera_0', camera_index: 0,
@@ -21,9 +22,11 @@ export function useDashboard() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [pollRevision, setPollRevision] = useState(0);
   const generation = useRef(0);
   const pending = useRef(false);
   const hydrated = useRef(false);
+  const latestStatus = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,8 +45,9 @@ export function useDashboard() {
           return response.json();
         }));
         if (!cancelled && !pending.current && revision === generation.current) {
-          setRaw(results[0]);
-          setEvents(results[1]);
+          latestStatus.current = results[0].status;
+          setRaw(previous => retainEqual(previous, results[0]));
+          setEvents(previous => retainEqual(previous, results[1]));
           if (results[2]) setCatalog(results[2]);
           if (!hydrated.current) {
             hydrated.current = true;
@@ -52,23 +56,25 @@ export function useDashboard() {
             setConfig({ ...initial, source_id: initial.source_id === 'webcam' || choices.some(source => source.id === initial.source_id)
               ? initial.source_id : choices[0]?.id || 'webcam' });
           }
-          setReceived(Date.now()); setConnected(true); setLoaded(true);
+          if (pollInterval(latestStatus.current) < 5000) setReceived(Date.now());
+          setNow(Date.now()); setConnected(true); setLoaded(true);
         }
       } catch {
         if (!cancelled) { setConnected(false); setLoaded(true); }
       } finally {
         clearTimeout(timeout);
-        if (!cancelled) timer = setTimeout(poll, 250);
+        if (!cancelled) timer = setTimeout(poll, pollInterval(latestStatus.current));
       }
     }
     poll();
     return () => { cancelled = true; clearTimeout(timer); controller?.abort(); };
-  }, [Boolean(catalog)]);
+  }, [Boolean(catalog), pollRevision]);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 250);
+    if (!['running', 'starting'].includes(raw?.status)) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(timer);
-  }, []);
+  }, [raw?.status]);
 
   /** Submit only the existing typed API operations and withhold current risk until acknowledged evidence returns. */
   async function command(path, body) {
@@ -83,7 +89,8 @@ export function useDashboard() {
         body: JSON.stringify(body), signal: controller.signal });
       const result = await response.json();
       if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Settings rejected. Check the allowed ranges.');
-      setRaw(result); setReceived(Date.now()); setConnected(true);
+      latestStatus.current = result.status;
+      setRaw(result); setNow(Date.now()); setReceived(Date.now()); setConnected(true);
       if (path === '/api/session') setEvents([]);
       return true;
     } catch (failure) {
@@ -92,6 +99,7 @@ export function useDashboard() {
       return false;
     } finally {
       clearTimeout(timeout); pending.current = false; generation.current += 1; setBusy(false);
+      setPollRevision(previous => previous + 1);
     }
   }
 

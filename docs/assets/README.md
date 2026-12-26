@@ -1,7 +1,7 @@
 # Published image credits
 
-Only the following selected images are used in the README and project website.
-They are actual interface captures, not fabricated dashboard mockups.
+The interface captures below are used in the README and project website.
+The separately listed warehouse references appear only in the README gallery.
 
 | File | Source and meaning |
 | --- | --- |
@@ -18,6 +18,24 @@ boxes/text and surrounding UI; no raw clip is redistributed. The user explicitly
 requested publication of this screenshot. Publisher attribution and that request
 do not establish independent provenance, resolve all privacy rights, or imply
 publisher endorsement. See [the supplied-footage report](../supplied-cctv-results.md).
+
+## User-supplied warehouse references
+
+The user supplied these three JPEGs and explicitly requested their inclusion in
+the GitHub README on 26 December 2026. Original bytes and existing annotations
+are preserved; these are reference illustrations, not ForkSight AI screenshots,
+detector outputs, calibration evidence or measured safety results.
+
+| File | Source and meaning |
+| --- | --- |
+| `references/warehouse-annotated.jpg` | Supplied image #1: warehouse aisle with existing red/green bounding-box annotations. Original publisher and reuse license were not supplied. |
+| `references/warehouse-overview.jpg` | Supplied image #2: elevated warehouse scene with a forklift, a pallet load and people. Original publisher and reuse license were not supplied. |
+| `references/warehouse-zones-intenseye.jpg` | Supplied image #3: existing pose/zone illustration carrying an **Intenseye** watermark, retained unchanged. No affiliation or endorsement is implied; no additional reuse license was supplied. |
+
+The user's publication request does not establish a broader third-party reuse
+license. These files are outside the project's original-code license. The
+earlier Mendeley footage attribution applies to the application screenshot,
+not to these three reference images.
 
 ForkSight AI logos are the user's supplied original vector artwork. Exact source
 paths, hashes and permission scope are in the

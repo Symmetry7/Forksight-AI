@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const origin = process.env.FACTORYSHIELD_URL || 'http://127.0.0.1:8000';
-const output = new URL('../../outputs/forksight-rebrand/', import.meta.url);
+const output = new URL(process.env.FACTORYSHIELD_CAPTURE_PATH || '../../outputs/forksight-rebrand/', import.meta.url);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, colorScheme: 'light' });

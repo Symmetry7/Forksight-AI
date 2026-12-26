@@ -53,6 +53,8 @@ class Control(BaseModel):
 
 def create_app(service: DashboardService | None = None, root: Path = ROOT, cctv=None) -> FastAPI:
     """Compose testable API routes, safe local controls and an optional built React application."""
+    if service is None and cctv is None:
+        require_checkout(root)
     service = service or DashboardService(root)
     cctv = cctv or make_cctv(root)
     pipeline_gate = Lock()
@@ -152,11 +154,21 @@ def create_app(service: DashboardService | None = None, root: Path = ROOT, cctv=
     return application
 
 
+def require_checkout(root: Path) -> None:
+    """Fail before opening the archive when source-only runtime assets are unavailable."""
+    if not (root / 'configs/model_registry.json').is_file() or not (root / 'dashboard/dist/index.html').is_file():
+        raise FileNotFoundError('Run from a source checkout / editable install containing configs/model_registry.json; build dashboard/dist with npm.cmd --prefix dashboard run build.')
+
+
 def main() -> None:
     """Start one local CPU research server; loopback binding is deliberate, not a production deployment."""
     parser = argparse.ArgumentParser(description="ForkSight AI local research dashboard")
     parser.add_argument("--port", type=int, default=8000)
     arguments = parser.parse_args()
+    try:
+        require_checkout(ROOT)
+    except FileNotFoundError as error:
+        parser.error(str(error))
     import uvicorn
 
     uvicorn.run(create_app(), host="127.0.0.1", port=arguments.port, log_level="info")

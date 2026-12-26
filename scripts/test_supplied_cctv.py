@@ -217,8 +217,10 @@ def aggregate_results(report):
 def main():
     """Run a predeclared, exhaustive small-archive test and keep all source files and earlier benchmarks unchanged."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--real-archive', type=Path, default=Path.home() / 'Downloads/Real-Factory-CCTV.zip')
-    parser.add_argument('--synthetic-archive', type=Path, default=Path.home() / 'Downloads/Synthetic-CCTV-Test-Set.zip')
+    parser.add_argument('--real-archive', type=Path, default=Path.home() / 'Downloads/Real-Factory-CCTV.zip',
+                        help='Supply the authorized local real-footage archive path; the Downloads default is only a convenience.')
+    parser.add_argument('--synthetic-archive', type=Path, default=Path.home() / 'Downloads/Synthetic-CCTV-Test-Set.zip',
+                        help='Supply the authorized local synthetic archive path; nothing is downloaded automatically.')
     parser.add_argument('--output', type=Path, default=ROOT / 'outputs/supplied-cctv-2026-12-22')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

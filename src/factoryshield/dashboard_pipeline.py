@@ -14,6 +14,7 @@ from factoryshield.collision_scenarios import pedestrian_missing, scenario_state
 from factoryshield.detection import create_detector, draw_detections
 from factoryshield.local_runtime import disable_external_logging
 from factoryshield.metrics import PerformanceMonitor
+from factoryshield.model_registry import resolve as resolve_registered_model
 from factoryshield.motion import MotionEstimator, project_observation
 from factoryshield.tracking import create_tracker, draw_tracks
 from factoryshield.video_stream import VideoStream
@@ -102,9 +103,7 @@ class ResearchPipeline:
                 self.provenance = "SIMULATED observations / exact scenario IDs / no YOLO inference"
                 self.metadata = {"resolution": list(self.camera.image_size), "source_fps": 10.0, "frame_count": 61}
             else:
-                weights = root / "models/factoryshield_phase2e_best.pt"
-                if not weights.is_file():
-                    raise FileNotFoundError("Local custom weights missing: models/factoryshield_phase2e_best.pt; no automatic download.")
+                weights, self.model_record = resolve_registered_model(root, "v1")
                 if config["source_id"] == "webcam":
                     source, origin = config["camera_index"], "physical camera; capture testing not previously performed"
                 else:

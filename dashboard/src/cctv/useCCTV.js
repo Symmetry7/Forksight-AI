@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { archiveSelection, detail } from './format';
+import { archiveSelection, bytes, detail } from './format';
+import { pollInterval, retainEqual, shouldRefreshEvents } from '../polling';
+import { validateOptions } from './options';
 
 /** Send same-origin archive requests and preserve the server's actual validation/error message. */
 export async function request(path, options) {
@@ -27,7 +29,7 @@ export function useCCTV() {
   /** Refresh source metadata without replacing an investigator's current source/session selection. */
   const refresh = useCallback(async () => {
     const data = await request('/api/cctv/library');
-    setLibrary(data);
+    setLibrary(previous => retainEqual(previous, data));
     if (!hydrated.current) {
       let saved;
       try { saved = JSON.parse(localStorage.getItem('factoryshield.cctv.selection')); } catch { saved = null; }
@@ -48,21 +50,30 @@ export function useCCTV() {
     let disposed = false;
     let timer;
     let controller;
+    let previousSession;
     /** Poll only the selected session and its events; never launch analysis or reuse another session's response. */
     async function poll() {
+      let status;
       controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 5000);
       try {
-        const [current, incidents] = await Promise.all([
-          sessionId ? request(`/api/cctv/sessions/${sessionId}`, { signal: controller.signal }) : Promise.resolve(null),
-          request(`/api/cctv/incidents${sessionId ? `?session_id=${sessionId}` : ''}`, { signal: controller.signal }),
-        ]);
-        if (!disposed) { setSession(current); setEvents(incidents); setConnected(true); }
+        const current = sessionId ? await request(`/api/cctv/sessions/${sessionId}`, { signal: controller.signal }) : null;
+        const incidents = shouldRefreshEvents(previousSession, current)
+          ? await request(`/api/cctv/incidents?session_id=${sessionId}`, { signal: controller.signal }) : null;
+        const metadata = !sessionId ? await request('/api/cctv/library', { signal: controller.signal }) : null;
+        previousSession = current;
+        status = current?.status;
+        if (!disposed) {
+          setSession(previous => retainEqual(previous, current));
+          if (incidents) setEvents(previous => retainEqual(previous, incidents));
+          if (metadata) setLibrary(previous => retainEqual(previous, metadata));
+          setConnected(true);
+        }
       } catch (failure) {
         if (!disposed) { setConnected(false); setError(failure.message); }
       } finally {
         clearTimeout(timeout);
-        if (!disposed) timer = setTimeout(poll, 400);
+        if (!disposed) timer = setTimeout(poll, pollInterval(status));
       }
     }
     setSession(null);
@@ -90,7 +101,7 @@ export function useCCTV() {
     if (operation.current) { setError('The current operation is finishing. Wait until Upload CCTV is available, then try again.'); return; }
     const extension = `.${file.name.split('.').at(-1).toLowerCase()}`;
     if (library && !library.limits.extensions.includes(extension)) { setError('Choose a supported video format: MP4, AVI, MOV, MKV, WebM, M4V or MPEG.'); return; }
-    if (library && file.size > library.limits.max_upload_bytes) { setError('This video exceeds the 256 MiB upload limit. Export a shorter clip.'); return; }
+    if (library && file.size > library.limits.max_upload_bytes) { setError(`This video exceeds the ${bytes(library.limits.max_upload_bytes)} upload limit. Export a shorter clip.`); return; }
     setError(''); setUpload({ name: file.name, progress: 0, validating: false });
     const xhr = new XMLHttpRequest();
     uploadRequest.current = xhr;
@@ -123,6 +134,8 @@ export function useCCTV() {
 
   /** Create a new immutable analysis, rather than resetting identities while an old run is replayed. */
   async function start(workflow, options) {
+    const validation = validateOptions(options);
+    if (validation) { setError(validation); return null; }
     const result = await mutate('/api/cctv/sessions', { video_id: videoId, workflow, ...options });
     if (result) { setSession(result); setSessionId(result.id); }
     return result;

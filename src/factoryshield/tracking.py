@@ -120,7 +120,7 @@ class DetectionBatch:
 
 
 def backend_factory(name: str, config: TrackerConfig):
-    """Load pinned installed adapters only; fail before Ultralytics can auto-install a missing LAP solver."""
+    """Guard the SimpleNamespace backend args and update row[4]/row[7] identity/index contract below."""
     if version("ultralytics") != "8.4.250" or version("lap") != "0.5.12":
         raise RuntimeError("Tracking requires pinned ultralytics==8.4.250 and lap==0.5.12; install requirements.txt.")
     import lap

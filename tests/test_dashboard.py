@@ -1,6 +1,7 @@
 """Offline integration coverage for real Phase 4–6 composition, safe API controls and video resource ownership."""
 
 from copy import deepcopy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -151,6 +152,11 @@ class VideoIntegrationTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         (self.root / "models").mkdir()
         (self.root / "models/factoryshield_phase2e_best.pt").write_bytes(b"not loaded by the detector fixture")
+        (self.root / 'configs').mkdir()
+        registry = json.loads((Path.cwd() / 'configs/model_registry.json').read_text(encoding='utf8'))
+        registry['models'] = [registry['models'][0]]
+        registry['models'][0]['sha256'] = hashlib.sha256(b"not loaded by the detector fixture").hexdigest()
+        (self.root / 'configs/model_registry.json').write_text(json.dumps(registry), encoding='utf8')
         self.video = self.root / "test.avi"
         writer = cv2.VideoWriter(str(self.video), cv2.VideoWriter_fourcc(*"MJPG"), 10, (160, 120))
         self.assertTrue(writer.isOpened())
@@ -224,10 +230,16 @@ for name in ("bytetrack", "botsort"):
     def test_missing_weights_and_bad_sources_fail_without_downloading(self):
         """Reject unavailable local artifacts before constructing a network-capable detector."""
         (self.root / "models/factoryshield_phase2e_best.pt").unlink()
-        with self.assertRaises(FileNotFoundError), patch("factoryshield.dashboard_pipeline.create_detector") as detector:
+        with self.assertRaisesRegex(ValueError, 'no automatic download'), patch("factoryshield.dashboard_pipeline.create_detector") as detector:
             ResearchPipeline(self.config, self.root, self.catalog)
         detector.assert_not_called()
         self.assertEqual(source_catalog(self.root), {})
+
+    def test_tampered_legacy_weights_fail_before_detector_creation(self):
+        """Legacy video sessions enforce the same registry integrity boundary as CCTV jobs."""
+        (self.root / 'models/factoryshield_phase2e_best.pt').write_bytes(b'tampered')
+        with self.assertRaisesRegex(ValueError, 'tampered'):
+            self.make_pipeline()
 
     def test_capture_releases_when_initialization_fails(self):
         """Release an opened capture even if its missing FPS makes timestamping unsupported."""
