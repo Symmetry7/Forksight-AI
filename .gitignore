@@ -25,6 +25,7 @@ Thumbs.db
 
 # Local camera footage and generated artifacts
 data/
+datasets/
 outputs/
 
 # Downloaded or custom model weights
