@@ -9,11 +9,12 @@ from typing import Protocol, runtime_checkable
 import cv2
 import numpy as np
 
+from factoryshield.industrial import CLASS_ALIASES
+
 
 DEFAULT_MODEL = "yolo11n.pt"
 MODEL_PRESETS = {"yolo11n": "yolo11n.pt", "yolo11s": "yolo11s.pt"}
-TARGET_LABELS = {"person": "pedestrian", "pedestrian": "pedestrian", "worker": "pedestrian",
-                 "forklift": "forklift"}
+TARGET_LABELS = CLASS_ALIASES
 
 
 @dataclass(frozen=True)

@@ -89,3 +89,12 @@
   .playback-speed select { font-size: 12px; }
   .analysis-run-picker select { min-width: 0; font-size: 12px; }
 }
+.industrial-panel details { margin-top: 12px; }
+.industrial-panel summary { cursor: pointer; padding-block: 6px; }
+.worker-risk-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 8px; }
+.industrial-floor-map { width: 100%; max-height: 220px; margin-block: 12px; background: var(--subtle); }
+.industrial-floor-map polygon { fill: none; stroke: var(--secondary); stroke-width: .05; }
+.industrial-floor-map circle { fill: var(--text); }
+.industrial-floor-map text { fill: var(--text); }
+.industrial-zone-editor { display: grid; gap: 8px; margin-block: 16px; }
+.industrial-zone-editor textarea { width: 100%; resize: vertical; font: inherit; padding: 12px; color: var(--text); background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; }

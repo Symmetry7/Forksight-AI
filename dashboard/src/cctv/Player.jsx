@@ -20,11 +20,14 @@ export function paintFrame(canvas, bitmap, frame, resolution, overlays, valid = 
   }
   for (const object of frame.objects) {
     if (!object.observed || !object.box) continue;
-    const color = object.label === 'forklift' ? '#f4c35b' : '#8dc7f2';
+    const pairs = valid ? frame.risk.pairs.filter(pair => pair.pedestrian_id === object.id || (pair.hazard_id || pair.forklift_id) === object.id) : [];
+    const levels = pairs.map(pair => pair.level);
+    const riskLevel = levels.includes('HIGH') ? 'HIGH' : !levels.length || levels.includes('UNKNOWN') ? 'UNKNOWN' : levels.includes('CAUTION') ? 'CAUTION' : 'LOW';
+    const color = { HIGH: '#ef6b65', CAUTION: '#f4c35b', LOW: '#71c995', UNKNOWN: '#b7bec8' }[riskLevel];
     context.strokeStyle = color; context.fillStyle = color;
     const [left, top, right, bottom] = object.box;
     context.strokeRect(left, top, right - left, bottom - top);
-    const label = `${overlays.ids ? object.id : object.label === 'forklift' ? 'Forklift' : 'Worker'}  ${number(object.confidence, 2)}`;
+    const label = `${overlays.ids ? object.id : object.label.replaceAll('_', ' ')}  ${number(object.confidence, 2)}`;
     const labelTop = Math.max(16 * scale, top - 6 * scale);
     context.fillStyle = '#111315e8'; context.fillRect(left, labelTop - 14 * scale, context.measureText(label).width + 8 * scale, 19 * scale);
     context.fillStyle = color; context.fillText(label, left + 4 * scale, labelTop);

@@ -120,6 +120,25 @@ class ResearchTests(unittest.TestCase):
         self.assertFalse(result['training_ready'])
         self.assertEqual(result['records'], [])
 
+    def test_expanded_class_manifest_requires_matching_exhaustive_review(self):
+        path = self.manifest()
+        spec = json.loads(path.read_text())
+        spec['classes'] = ['person', 'forklift', 'pallet_truck']
+        for record in spec['images']:
+            record['source_names'].append('pallet_truck')
+            record['class_mapping']['pallet_truck'] = 'pallet_truck'
+            record['exhaustive_classes'] = spec['classes']
+            with (self.raw / record['annotation']).open('a') as output:
+                output.write('2 .5 .5 .1 .1\n')
+        write_json(path, spec)
+        result = prepare(path, self.root / 'expanded')
+        self.assertTrue(result['training_ready'])
+        self.assertEqual(verify(self.root / 'expanded')['classes'], spec['classes'])
+        self.assertEqual(recipe(image_size=960)['imgsz'], 960)
+        self.assertEqual(recipe(image_size=1280)['imgsz'], 1280)
+        with self.assertRaises(ValueError):
+            recipe(image_size=641)
+
     def test_registry_hash_and_untrained_candidate(self):
         """Changed or nonexistent weights cannot be selected even if their filename looks valid."""
         (self.root / 'models').mkdir()

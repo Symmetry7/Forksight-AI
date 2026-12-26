@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from factoryshield.artifacts import file_sha256
+from factoryshield.industrial import canonical_class
 
 
 def catalog(root):
@@ -20,7 +21,10 @@ def catalog(root):
     for item in registry['models']:
         weights = (root / item['path']).resolve()
         if (not weights.is_relative_to(root / 'models') or item['id'] in identifiers
-                or item['classes'] != ['person', 'forklift'] or item['backend'] != 'pytorch-cpu'):
+                or not item['classes'] or any(canonical_class(label) is None for label in item['classes'])
+                or len({canonical_class(label) for label in item['classes']}) != len(item['classes'])
+                or (item['id'] == 'v1' and item['classes'] != ['person', 'forklift'])
+                or item['backend'] != 'pytorch-cpu'):
             raise ValueError('Invalid model registry entry.')
         identifiers.add(item['id'])
         ready = weights.is_file() and bool(item['sha256']) and item['status'] in {'frozen_baseline', 'evaluated_candidate'}

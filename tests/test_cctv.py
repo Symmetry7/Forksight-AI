@@ -136,7 +136,7 @@ class CCTVTests(unittest.TestCase):
         weights = self.root / 'models/candidate.pt'
         weights.parent.mkdir()
         weights.write_bytes(b'candidate fixture')
-        record = {'id': 'v2', 'name': 'V2 fixture', 'backend': 'pytorch-cpu'}
+        record = {'id': 'v2', 'name': 'V2 fixture', 'backend': 'pytorch-cpu', 'classes': ['person', 'forklift']}
         self.jobs.prepare_runtime = True
         with (patch('factoryshield.cctv_analysis.prepare_offline_runtime'),
               patch('factoryshield.cctv_analysis.resolve_registered_model', return_value=(weights, record)),
@@ -144,6 +144,16 @@ class CCTVTests(unittest.TestCase):
             session = self.wait(self.start(video, model_id='v2'))
         self.assertEqual(session['status'], 'completed', session['error'])
         self.assertEqual(session['model_version']['id'], 'v2')
+
+    def test_progress_throttling_keeps_every_frame_and_final_counts(self):
+        video = self.upload()
+        with patch.object(self.store, 'save_session', wraps=self.store.save_session) as save:
+            state = self.wait(self.start(video))
+        self.assertEqual(state['status'], 'completed', state['error'])
+        self.assertEqual(state['processed_frames'], 20)
+        self.assertEqual(len(self.store.timeline(state['id'])), 20)
+        self.assertLess(save.call_count, 20)
+        self.assertIn('visible_workers', state['latest_counts'])
 
     def test_size_storage_origin_and_validation_bounds(self):
         """Reject excessive bytes, cross-origin mutation, invalid thresholds and missing source IDs."""

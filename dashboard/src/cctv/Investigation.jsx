@@ -11,6 +11,7 @@ import {
   referenceCoordinate,
 } from './format';
 import { request } from './useCCTV';
+import { IndustrialPanel } from './IndustrialPanel';
 
 /** Show only observed identities and frame-aligned pair geometry; absent coverage remains explicitly unknown. */
 export function Inspector({ frame, video, events, onIncident, unavailable }) {
@@ -80,6 +81,7 @@ export function Inspector({ frame, video, events, onIncident, unavailable }) {
           )}
         </div>
       </section>
+      <IndustrialPanel frame={unavailable ? null : frame} video={video} />
       <section className="inspector-section collision-analysis">
         <div className="section-title">
           <h2>Collision analysis</h2>
@@ -144,7 +146,7 @@ export function Inspector({ frame, video, events, onIncident, unavailable }) {
               {pair?.level === 'UNKNOWN' || !pair
                 ? 'Unavailable'
                 : pair.uncertainty_ttc_s == null
-                  ? 'No contact ≤3 s'
+                  ? `No contact ≤${pair.horizon_s ?? 3} s`
                   : number(pair.uncertainty_ttc_s, 2, ' s')}
             </dd>
           </div>

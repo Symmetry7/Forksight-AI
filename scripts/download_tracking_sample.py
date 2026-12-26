@@ -58,7 +58,38 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("data/public_tracking/nvidia_warehouse020"))
     parser.add_argument("--extra-camera", action="store_true", help="add camera 0000, which has both target classes in the first 300 frames")
     parser.add_argument("--mot-labels", action="store_true", help="download MOT17 labels only for future real pedestrian evaluation")
+    parser.add_argument('--real-scene', choices=('026', '027'), help='Download one publisher-identified real CCTV test camera, never synthetic scenes.')
+    parser.add_argument('--camera', choices=('0000', '0001', '0002', '0003'), default='0000')
     args = parser.parse_args()
+    if args.real_scene:
+        with urllib.request.urlopen(f'https://huggingface.co/api/datasets/{REPOSITORY}', timeout=30) as response:
+            revision = json.load(response)['sha']
+        directory = f'MTMC_Tracking_2026/test/Warehouse_{args.real_scene}'
+        with urllib.request.urlopen(f'https://huggingface.co/api/datasets/{REPOSITORY}/tree/{revision}/{directory}?recursive=true&limit=100', timeout=30) as response:
+            listing = json.load(response)
+        relative = f'{directory}/videos/Camera_{args.camera}.mp4'
+        entry = next(item for item in listing if item['path'] == relative)
+        if entry['size'] > 100 * 1024 ** 2:
+            raise ValueError('Real-camera sample exceeds the 100 MiB budget.')
+        card = bounded_download(f'https://huggingface.co/datasets/{REPOSITORY}/resolve/{revision}/README.md',
+                                args.output / 'publisher-card.txt', 64 * 1024)
+        text = (args.output / 'publisher-card.txt').read_text(encoding='utf8')
+        if 'cc-by-4.0' not in text.lower() or 'real-world' not in text or 'Warehouse_026' not in text:
+            raise ValueError('Cannot verify the real-camera provenance and license in the publisher card.')
+        video = bounded_download(f'https://huggingface.co/datasets/{REPOSITORY}/resolve/{revision}/{relative}',
+                                 args.output / f'Warehouse_{args.real_scene}_Camera_{args.camera}.mp4',
+                                 entry['size'], entry['lfs']['oid'])
+        (args.output / 'ATTRIBUTION.txt').write_text(
+            'NVIDIA Physical AI Smart Spaces, Yuxing Wang et al. (2026), CC BY 4.0.\n'
+            'https://huggingface.co/datasets/nvidia/PhysicalAI-SmartSpaces\n'
+            'Real-world test camera according to publisher; no ground-truth boxes supplied.\n', encoding='utf8')
+        write_json(args.output / 'download_manifest.json', {'repository': REPOSITORY, 'revision': revision,
+            'license': 'CC-BY-4.0', 'provenance': 'real-world test camera according to publisher',
+            'purpose': 'Independent-source inference demonstration; not training or ground-truth accuracy scoring',
+            'card': card, 'files': [video], 'relative_path': relative, 'user_authorized_download': True,
+            'real_world_tracking_metrics': None})
+        print(json.dumps(video))
+        return 0
     if args.mot_labels:
         target = args.output / "mot17_labels"
         homepage = bounded_download("https://motchallenge.net/", target / "publisher.html", 1024 * 1024,

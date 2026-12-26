@@ -8,10 +8,11 @@ import { Brand, ThemeToggle } from '../Brand';
 import { ModelSelector } from './ModelSelector';
 import { AnalysisSettings } from './AnalysisSettings';
 import { AnalysisSummary } from './AnalysisSummary';
+import { IndustrialSettings } from './IndustrialPanel';
 
 const DEFAULT_OPTIONS = { model_id: 'v1', confidence: .1, tracker: 'bytetrack', image_size: 640,
   track_low_confidence: .1, track_high_confidence: .25, track_new_confidence: .3,
-  position_uncertainty_m: .2, velocity_uncertainty_m_s: .2, forklift_radius_m: 1, pedestrian_radius_m: .35 };
+  position_uncertainty_m: .2, velocity_uncertainty_m_s: .2, forklift_radius_m: 1, pedestrian_radius_m: .35, horizon_s: 3, zones: [] };
 const NAVIGATION = [['monitor', 'Video analysis', 'monitor'], ['library', 'Video library', 'overview'],
   ['incidents', 'Incident history', 'events'], ['analytics', 'Analytics', 'analytics'],
   ['calibration', 'Floor calibration', 'calibration'], ['settings', 'Settings', 'settings']];
@@ -82,7 +83,7 @@ export function CCTVApp() {
         {section === 'library' && <SourceLibrary library={library} selectVideo={identifier => { archive.selectVideo(identifier); navigate('monitor'); }} removeVideo={removeVideo} busy={busy || working} />}
         {section === 'incidents' && <EventHistory events={events} session={session} onIncident={jump} showEvidence={setEvidence} onError={setError} />}
         {section === 'calibration' && <CalibrationEditor video={video} mutate={archive.mutate} onError={setError} />}
-        {section === 'settings' && <><ModelSelector options={options} setOptions={setOptions} library={library} session={session} /><AnalysisSettings options={options} setOptions={setOptions} library={library} /></>}
+        {section === 'settings' && <><ModelSelector options={options} setOptions={setOptions} library={library} session={session} /><AnalysisSettings options={options} setOptions={setOptions} library={library} /><IndustrialSettings options={options} setOptions={setOptions} /></>}
         {section === 'analytics' && <AnalysisSummary session={session} events={events} />}
         <footer className="cctv-footer"><span>{library?.runtime?.model || 'Custom YOLO11n'}<span className="separate">·</span>{session?.options.tracker === 'botsort' ? 'BoT-SORT' : 'ByteTrack'}<span className="separate">·</span>CPU<span className="separate">·</span>Local processing</span><span>Industrial safety performance is not validated. UNKNOWN is not safe.</span><a href="https://github.com/heydamir/unslop" target="_blank" rel="noreferrer" className="workflow-credit">Design workflow: Unslop</a></footer>
       </main>

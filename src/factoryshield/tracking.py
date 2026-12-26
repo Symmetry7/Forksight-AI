@@ -12,10 +12,11 @@ import cv2
 import numpy as np
 
 from factoryshield.detection import Detection, TARGET_LABELS
+from factoryshield.industrial import INDUSTRIAL_CLASSES
 
 
 TRACKER_NAMES = ("bytetrack", "botsort")
-TRACKED_CLASSES = ("pedestrian", "forklift")
+TRACKED_CLASSES = INDUSTRIAL_CLASSES
 
 
 @dataclass(frozen=True)
@@ -138,11 +139,11 @@ class UltralyticsTrackerAdapter:
     """Isolate association by semantic class and manage public IDs/history independently of backend IDs."""
 
     def __init__(self, name: str, config: TrackerConfig | None = None) -> None:
-        """Create both class backends before updates; no detector, weights, ReID or camera transform is loaded."""
+        """Create worker/forklift backends, allocating other supported classes lazily; no ReID weights loaded."""
         if name not in TRACKER_NAMES:
             raise ValueError(f"Unknown tracker: {name}")
         self.name, self.config = name, config or TrackerConfig()
-        self._backends = {label: backend_factory(name, self.config) for label in TRACKED_CLASSES}
+        self._backends = {label: backend_factory(name, self.config) for label in ('pedestrian', 'forklift')}
         self.reset()
 
     def reset(self) -> None:
@@ -172,10 +173,13 @@ class UltralyticsTrackerAdapter:
                     or not np.isfinite([*detection.box, detection.confidence]).all()
                     or not 0 <= detection.confidence <= 1
                     or detection.box[2] <= detection.box[0] or detection.box[3] <= detection.box[1]):
-                raise ValueError("Tracking accepts finite positive-area person/forklift detections only.")
+                raise ValueError("Tracking accepts finite positive-area supported industrial detections only.")
             grouped[label].append(detection)
         self._frame_number, self._timestamp = frame_number, timestamp_s
         tracks, seen = [], set()
+        for label, inputs in grouped.items():
+            if inputs and label not in self._backends:
+                self._backends[label] = backend_factory(self.name, self.config)
         for label, backend in self._backends.items():
             inputs = grouped[label]
             batch = DetectionBatch(np.asarray([[*detection.box, detection.confidence, 0]

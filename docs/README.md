@@ -4,6 +4,8 @@
 
 ## Start here
 
+The 26 December industrial extension adds generalized class/count/risk infrastructure and actual real-camera videos, not a newly trained expanded detector. Start with [current progress](../progress.md), [acquired data](v2/dataset-research.md), [measured performance](v2/performance-results.md) and [the README demonstrations](../README.md#actual-demonstrations). Historical phase reports remain intact.
+
 | Guide | What it covers |
 | --- | --- |
 | [Local installation](https://symmetry7.github.io/Forksight-AI/getting-started.html) | Source-only clone, authorized weights and server startup |

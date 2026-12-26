@@ -11,6 +11,7 @@ test('CCTV measurements distinguish unavailable data and valid zero', () => {
 });
 
 test('CCTV navigation preserves capture seconds and unavailable TTC', () => {
+  assert.equal(contactTime({ level: 'LOW', ttc_s: null, horizon_s: 5 }), 'No contact ≤5 s');
   assert.equal(clock(65.23), '01:05.23');
   assert.equal(clock(null), '—');
   assert.equal(contactTime({ level: 'UNKNOWN', ttc_s: null }), 'Unavailable');

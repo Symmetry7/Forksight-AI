@@ -17,6 +17,23 @@ from factoryshield.calibration import CalibrationError
 from factoryshield.cctv_analysis import CCTVJobs
 from factoryshield.cctv_store import ArchiveValidationError, CCTVStore, safe_filename
 from factoryshield.model_registry import catalog
+from factoryshield.industrial import GROUND_HAZARDS
+from factoryshield.industrial_risk import validate_zone
+
+
+class HazardZone(BaseModel):
+    """Explicit convex ground-plane exclusion footprint, not inferred overhead height."""
+
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    id: str = Field(min_length=1, max_length=40, pattern=r'^[A-Za-z0-9_-]+$')
+    kind: Literal['restricted_machinery', 'overhead_exclusion', 'crossing', 'obstructed_path']
+    points_m: list[tuple[float, float]] = Field(min_length=3, max_length=16)
+    plane_confirmed: bool = False
+
+    @model_validator(mode='after')
+    def convex_floor_zone(self):
+        validate_zone(self.model_dump())
+        return self
 
 
 class AnalysisOptions(BaseModel):
@@ -36,12 +53,18 @@ class AnalysisOptions(BaseModel):
     velocity_uncertainty_m_s: float = Field(default=.2, ge=0, le=1.5)
     forklift_radius_m: float = Field(default=1, ge=.1, le=3)
     pedestrian_radius_m: float = Field(default=.35, ge=.1, le=1)
+    horizon_s: float = Field(default=3, ge=1.5, le=5)
+    asset_radii_m: dict[str, float] = Field(default_factory=dict)
+    zones: list[HazardZone] = Field(default_factory=list, max_length=16)
 
     @model_validator(mode='after')
     def ordered_thresholds(self):
         """Reject incompatible association bands before creating a job or loading weights."""
         if not self.track_low_confidence < self.track_high_confidence <= self.track_new_confidence:
             raise ValueError('Use track low < high <= new-track confidence.')
+        if (any(label not in GROUND_HAZARDS or not .1 <= radius <= 10 for label, radius in self.asset_radii_m.items())
+                or len({zone.id for zone in self.zones}) != len(self.zones)):
+            raise ValueError('Use valid ground-asset radii and unique zone identities.')
         return self
 
 

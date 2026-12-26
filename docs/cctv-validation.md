@@ -1,5 +1,11 @@
 # CCTV implementation validation
 
+## Industrial delivery validation — 26 December 2026
+
+New controlled regressions cover industrial taxonomy (without generic truck relabeling), both real tracker adapters on new categories, visible versus cumulative IDs, unknown movement, per-worker risk deduplication, camera cuts and calibration invalidation, exact original forklift-risk parity, measured-zone geometry/contact, overhead UNKNOWN, generalized dataset conversion and bounded source-matched resume. These fixtures validate software logic, not new detector accuracy.
+
+Real execution used the frozen hash-registered checkpoint on two complete NVIDIA Warehouse_026 views: 3600/3600 frames retained, no frame skipping, all UNKNOWN without calibration. Both final H.264 videos passed complete FFmpeg decode; Video Understanding confirmed 1920×1080, 30 FPS, no audio, durations142.0/54.9667 s and visual source/overlay inspection. Actual Playwright recording of the working archive produced zero page errors. Final test counts and browser results are recorded in [progress](../progress.md); historical checks below remain dated snapshots.
+
 Historical snapshot below. For the latest commands, verification date and
 results, see [progress.md](../progress.md). The original twelve-check workflow
 and the later thirteen-check branding review describe different dated scopes.

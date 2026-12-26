@@ -14,6 +14,7 @@ import cv2
 
 from factoryshield.artifacts import file_sha256
 from factoryshield.dataset import image_fingerprints
+from factoryshield.industrial import ASSET_CLASSES
 
 
 CLASSES = ('person', 'forklift')
@@ -24,24 +25,24 @@ def write_json(path, value):
     Path(path).write_text(json.dumps(value, indent=2, allow_nan=False), encoding='utf8')
 
 
-def canonical_box(name, box, width, height, mapping):
+def canonical_box(name, box, width, height, mapping, classes=CLASSES):
     """Convert an explicitly mapped XYXY box to canonical YOLO; never guess numeric class meanings."""
     if name not in mapping:
         raise ValueError(f'Unreviewed class mapping: {name}')
     target = mapping[name]
     if target is None:
         return None
-    if target not in CLASSES:
-        raise ValueError('Map to person/forklift or explicit null only.')
+    if target not in classes:
+        raise ValueError('Map to a declared training class or explicit null only.')
     left, top, right, bottom = map(float, box)
     if (not all(math.isfinite(value) for value in (left, top, right, bottom, width, height))
             or not 0 <= left < right <= width or not 0 <= top < bottom <= height):
         raise ValueError('Nonfinite, out-of-bounds or zero-area annotation; correct manually, never clip silently.')
-    return (CLASSES.index(target), (left + right) / (2 * width), (top + bottom) / (2 * height),
+    return (classes.index(target), (left + right) / (2 * width), (top + bottom) / (2 * height),
             (right - left) / width, (bottom - top) / height)
 
 
-def convert_labels(record, base, width, height):
+def convert_labels(record, base, width, height, classes=CLASSES):
     """Read reviewed COCO XYWH, VOC one-based inclusive, or YOLO normalized source boxes."""
     path = (base / record['annotation']).resolve()
     if not path.is_relative_to(base.resolve()):
@@ -87,7 +88,7 @@ def convert_labels(record, base, width, height):
                 (center_y + box_height / 2) * height)))
     else:
         raise ValueError('Supported formats: coco, voc, yolo.')
-    normalized = [canonical_box(name, box, width, height, mapping) for name, box in boxes]
+    normalized = [canonical_box(name, box, width, height, mapping, classes) for name, box in boxes]
     normalized = [item for item in normalized if item is not None]
     if len(set(normalized)) != len(normalized):
         raise ValueError('Duplicate annotation boxes need manual correction.')
@@ -150,6 +151,10 @@ def prepare(manifest_path, destination, seed=42):
     """Quarantine unverified/incomplete inputs and publish a new hash-versioned corpus with audit reports."""
     manifest_path, destination = Path(manifest_path), Path(destination)
     spec = json.loads(manifest_path.read_text(encoding='utf8'))
+    classes = tuple(spec.get('classes', CLASSES))
+    if (not classes or len(set(classes)) != len(classes) or 'person' not in classes
+            or any(label not in ('person',) + ASSET_CLASSES for label in classes)):
+        raise ValueError('Declare unique supported industrial classes including person; unsupported categories cannot be trained.')
     base = (manifest_path.parent / spec['source_root']).resolve()
     sources = {item['id']: item for item in spec['sources']}
     records, rejected, exact, seen, identifiers = [], [], [], {}, set()
@@ -162,10 +167,10 @@ def prepare(manifest_path, destination, seed=42):
         try:
             source = sources[item['source_id']]
             if (item.get('reviewed') is not True or not item.get('reviewer')
-                    or item.get('exhaustive_classes') != list(CLASSES) or not item.get('group_keys')
+                    or item.get('exhaustive_classes') != list(classes) or not item.get('group_keys')
                     or source.get('use_approved') is not True or not source.get('license') or not source.get('url')
                     or item.get('provenance') not in {'real', 'synthetic', 'mixed', 'unknown'}):
-                raise ValueError('Missing human verification, complete two-class coverage, grouping, provenance or source permission.')
+                raise ValueError('Missing human verification, complete declared-class coverage, grouping, provenance or source permission.')
             path = (base / item['image']).resolve()
             if not path.is_relative_to(base):
                 raise ValueError('Image escapes source root.')
@@ -173,7 +178,7 @@ def prepare(manifest_path, destination, seed=42):
             if image is None:
                 raise ValueError('Corrupt or unsupported image.')
             height, width = image.shape[:2]
-            labels = convert_labels(item, base, width, height)
+            labels = convert_labels(item, base, width, height, classes)
             pixel_hash, perceptual = image_fingerprints(path)
             record = {**item, 'sha256': file_sha256(path), 'pixel_sha256': pixel_hash,
                 'annotation_sha256': file_sha256(base / item['annotation']), 'phash': f'{perceptual:016x}',
@@ -215,7 +220,7 @@ def prepare(manifest_path, destination, seed=42):
         for row in item['labels']:
             area = row[3] * item['width'] * row[4] * item['height']
             size = 'small' if area < 32 ** 2 else 'medium' if area < 96 ** 2 else 'large'
-            distribution[(split, CLASSES[row[0]], size)] += 1
+            distribution[(split, classes[row[0]], size)] += 1
         coverage.update(item.get('coverage_tags', []))
         if index < 48:
             image = cv2.imread(str(target))
@@ -223,19 +228,19 @@ def prepare(manifest_path, destination, seed=42):
                 left, right = [round(value * item['width']) for value in (center_x - box_width / 2, center_x + box_width / 2)]
                 top, bottom = [round(value * item['height']) for value in (center_y - box_height / 2, center_y + box_height / 2)]
                 cv2.rectangle(image, (left, top), (right, bottom), (0, 190, 255), 2)
-                cv2.putText(image, CLASSES[category], (left, max(top, 15)), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 190, 255), 1)
+                cv2.putText(image, classes[category], (left, max(top, 15)), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 190, 255), 1)
             preview = destination / 'previews' / f'{stem}.jpg'
             preview.parent.mkdir(exist_ok=True)
             cv2.imwrite(str(preview), cv2.resize(image, (640, max(1, round(640 * item['height'] / item['width'])))))
             preview_cards.append(f'<figure><img width="640" src="previews/{stem}.jpg"><figcaption>{html.escape(item["id"])} · {split}</figcaption></figure>')
     class_support = {split: {row[0] for item in records if item['split'] == split for row in item['labels']} for split in ('train', 'val')}
     manifest = {'schema_version': 2, 'input_manifest_sha256': file_sha256(manifest_path), 'seed': seed,
-        'classes': list(CLASSES), 'split_images': counts, 'files': files, 'records': records,
-        'independent_test_available': bool(counts.get('test')), 'training_ready': all(values == {0, 1} for values in class_support.values()),
+        'classes': list(classes), 'split_images': counts, 'files': files, 'records': records,
+        'independent_test_available': bool(counts.get('test')), 'training_ready': all(values == set(range(len(classes))) for values in class_support.values()),
         'source_group_count': len(grouped), 'coverage': dict(coverage)}
     write_json(destination / 'dataset_manifest.json', manifest)
     write_json(destination / 'dataset.yaml', {'path': '.', 'train': 'images/train', 'val': 'images/val',
-        **({'test': 'images/test'} if counts.get('test') else {}), 'names': list(CLASSES)})
+        **({'test': 'images/test'} if counts.get('test') else {}), 'names': list(classes)})
     write_json(destination / 'annotation_report.json', {'accepted': len(records), 'quarantined': rejected,
         'coverage': dict(coverage), 'coverage_unknown_images': sum(not item.get('coverage_tags') for item in records)})
     write_json(destination / 'duplicate_report.json', {'exact_removed': exact, 'near_pairs': near,
@@ -254,8 +259,10 @@ def verify(dataset):
     """Fail before training if any exported bytes, split identity or class contract changed."""
     dataset = Path(dataset).resolve()
     manifest = json.loads((dataset / 'dataset_manifest.json').read_text(encoding='utf8'))
-    if manifest['classes'] != list(CLASSES) or not manifest['training_ready']:
-        raise ValueError('A reviewed two-class train/validation corpus is required.')
+    classes = manifest['classes']
+    if (not classes or 'person' not in classes or len(set(classes)) != len(classes)
+            or any(label not in ('person',) + ASSET_CLASSES for label in classes) or not manifest['training_ready']):
+        raise ValueError('A reviewed supported-class train/validation corpus is required.')
     for item in manifest['files']:
         path = (dataset / item['path']).resolve()
         if not path.is_relative_to(dataset) or file_sha256(path) != item['sha256']:

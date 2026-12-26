@@ -1,5 +1,17 @@
 # V2 research status
 
+## Industrial extension delivery — 26 December 2026
+
+V1 remains the best available trained local artifact; no new training or accuracy result exists. CUDA is unavailable (`torch.cuda.is_available() == False`); no authorized cloud GPU or complete expanded reviewed corpus was available. Reproducible YOLO/RT-DETR pilots and 640/960/1280 resolution selection are implemented in `research_training.py`; CPU execution is refused. The selected model must still be based on independent measured industrial performance, not a newer architecture name.
+
+Implemented eleven-class plumbing, class-isolated tracking, visible/cumulative/motion/zone counts, camera-cut reset/invalidation, generalized worker/asset risk, measured convex-zone prediction and worker investigation/floor-map UI. Existing circular-footprint forklift mathematics is regression-tested for exact parity. No extra object class is claimed to be detected by the two-class V1 checkpoint.
+
+Acquired 5,593 authentic LOCO images with pinned annotations covering 5,097 images/151,428 boxes; 496 images lack COCO records and people are not labeled. Source remains quarantined pending completeness/group review. Existing datasets/checkpoints/benchmarks remain intact. [Detailed audit](dataset-research.md).
+
+Produced actual silent 1080p H.264 videos: 142 s technical, 54.97 s social, and full 120 s annotated real multi-view footage. All 3,600 real source frames were analyzed and retained; all remained UNKNOWN without calibration. A real dashboard recording is included. The edit discloses synchronized views and identity resets; no fake collisions, GT metrics or generated industrial scenes were added. MP4s stay local under ignored `outputs/demonstrations/final-2026-12-26/` and were not published.
+
+The matched four-run archival benchmark preserved every track and roughly halved progress writes; total FPS was essentially unchanged. [Measurements](performance-results.md). Actual industrial detection/tracking/collision accuracy, an expanded trained model, reliable 3D overhead prediction and a large continuous multi-equipment CCTV source remain unresolved research requirements, not completed experiments.
+
 The frozen V1 checkpoint is still the production default. V2 has no trained or
 evaluated checkpoint, and the reviewed V2 corpus is not yet training-ready. No
 real-world detector, tracking or collision-accuracy improvement is claimed.

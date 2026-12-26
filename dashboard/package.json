@@ -10,7 +10,8 @@
     "test:browser": "node tests/browser-smoke.mjs",
     "test:cctv": "node tests/cctv-browser.mjs",
     "test:theme": "node tests/theme-playback.mjs",
-    "test:publication": "node tests/publication-browser.mjs"
+    "test:publication": "node tests/publication-browser.mjs",
+    "record:demo": "node tests/industrial-demo.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.2",

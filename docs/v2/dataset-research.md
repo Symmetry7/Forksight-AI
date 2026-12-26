@@ -1,5 +1,30 @@
 # Dataset research and acquisition
 
+## Actual acquisition — 26 December 2026
+
+The table below preserves an earlier metadata-only snapshot. The official LOCO linked archive is now acquired: **769,055,500 bytes**, ZIP CRC/path checks passed, SHA-256 `f3629d989071b824edc63e000f45ccc5826cfbb201a338f16ed87ab3e10bcdcf`. Raw data remains untouched under ignored `data/raw/loco-v1/`.
+
+Pinned publisher commit `b460ab8c37f09162f0613c7546948c496e1b1628` has `rgb/loco-all-v1.json`, SHA-256 `5a794d2e61f308150039e3e1953bc57e8fad208bb3e2b9117245230ec1c22054`. Local counts differ from the headline: **5,593 JPEGs**, **5,097 annotated image records**, **151,428 boxes**, **496 images absent from COCO**. All COCO names resolve to unique archive basenames; zero invalid box bounds/category references. Subset counts: 1:1140, 2:1109, 3:1107, 4:1231, 5:1006. Boxes: pallet120445, small_load_carrier22151, stillage5407, pallet_truck2827, forklift598. This structural audit is not a completeness review. No person class exists; unrecorded images are not negatives. Quarantine remains pending person/class/sequence review.
+
+```powershell
+$env:PYTHONPATH='src'
+.\.venv\Scripts\python.exe scripts/download_v2_sample.py --url 'https://webdisk.ads.mwn.de/Handlers/AnonymousDownload.ashx?folder=73e976ba&path=LOCO%5Cv1%5Cdataset.zip' --output data/raw/loco-v1 --source-url https://github.com/tum-fml/loco --license CC0-1.0 --max-download-mib 800 --max-extracted-mib 1600 --max-files 20000
+.\.venv\Scripts\python.exe scripts/audit_loco_dataset.py --dataset data/raw/loco-v1 --commit b460ab8c37f09162f0613c7546948c496e1b1628
+```
+
+Use fresh output directories. The downloader supports source-record-matched HTTP range resume. The actual initial transfer timed out at 645,922,816 bytes, then resumed and passed CRC. The source-binding guard was added afterward and regression-tested; old partial archives without `transfer.json` are intentionally not resumable by the current command.
+
+### Real demonstration footage
+
+The [NVIDIA publisher card](https://huggingface.co/datasets/nvidia/PhysicalAI-SmartSpaces) distinguishes real Warehouse_026/027 test cameras from synthetic scenes. Acquired and visually inspected 026 Camera_0000, 026 Camera_0001 and 027 Camera_0000: each 60 s, 1800 frames, 1920×1080, CC BY 4.0. The 026 pair shows workers and ride-on handling equipment in a warehouse; 027 is a lab-like control, excluded from the final edit. Publisher GT is withheld. The two complete synchronized 026 views form an explicitly edited multi-view demonstration, not uninterrupted two-minute CCTV or an independent accuracy evaluation. Download manifests retain publisher revision, LFS hashes, card and attribution.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/download_tracking_sample.py --real-scene 026 --camera 0000 --output data/public_tracking/nvidia_real026
+.\.venv\Scripts\python.exe scripts/download_tracking_sample.py --real-scene 026 --camera 0001 --output data/public_tracking/nvidia_real026_camera1
+```
+
+MOCS publisher request/access and noncommercial terms were investigated; mirror licenses do not override original conditions. The keremberke HF forklift mirror is only 421 images, not independently additional industrial coverage. No credential-gated export, paid resource or cloud training was used.
+
 Publisher metadata reviewed 22–23 December 2026. `Unknown` means not verified,
 not zero. A hosting site's label does not independently establish copyright,
 privacy rights, annotation completeness or image-level provenance. The target

@@ -213,12 +213,14 @@ class MotionEstimator:
                               velocity, raw, speed, direction, stationary, not reasons, tuple(reasons),
                               age, count, span, residual, self._segment_id)
 
-    def predict(self, estimate: MotionEstimate) -> tuple[PredictedPosition, ...]:
+    def predict(self, estimate: MotionEstimate, horizons_s=HORIZONS_S) -> tuple[PredictedPosition, ...]:
         """Extrapolate from the last measured anchor to query time plus each horizon; never feed forecasts into history."""
         if estimate.calibration_id != self.calibration_id or estimate.method != self.method:
             raise ValueError("Estimate belongs to another calibration or method.")
+        if not horizons_s or any(not math.isfinite(horizon) or not 0 < horizon <= 5 for horizon in horizons_s):
+            raise ValueError('Prediction horizons must be finite seconds in (0, 5].')
         predictions = []
-        for horizon in HORIZONS_S:
+        for horizon in horizons_s:
             point, reliable, reasons = None, False, estimate.reasons
             if estimate.velocity_m_s is not None:
                 elapsed = estimate.age_s + horizon

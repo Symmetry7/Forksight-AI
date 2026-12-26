@@ -11,13 +11,15 @@ import uuid
 import cv2
 
 from factoryshield.calibration import CalibrationError, FloorCalibration, box_bottom_center
-from factoryshield.collision_risk import CollisionRiskEngine, RiskConfig, RiskObject
+from factoryshield.collision_risk import RiskConfig, RiskObject
 from factoryshield.cctv_store import utc_now
 from factoryshield.dashboard_pipeline import prepare_offline_runtime
 from factoryshield.detection import create_detector
 from factoryshield.motion import MotionEstimator, project_observation
 from factoryshield.model_registry import resolve as resolve_registered_model
 from factoryshield.tracking import TrackerConfig, create_tracker
+from factoryshield.industrial import CameraCutDetector, PREFIXES, SessionCounts, motion_state
+from factoryshield.industrial_risk import IndustrialRiskEngine
 from factoryshield.video_stream import VideoStream
 
 
@@ -59,16 +61,33 @@ class FrameAnalyzer:
         self.calibration = restored_calibration(state)
         self.estimators = {}
         self.retained = {}
-        self.engine = CollisionRiskEngine(self.calibration, RiskConfig(
+        self.scene_index = 0
+        self.frame_offset = 0
+        self.counts = SessionCounts()
+        self.risk_config = RiskConfig(horizon_s=state['options'].get('horizon_s', 3),
             forklift_radius_m=state['options']['forklift_radius_m'],
-            pedestrian_radius_m=state['options']['pedestrian_radius_m']))
+            pedestrian_radius_m=state['options']['pedestrian_radius_m'])
+        self.engine = IndustrialRiskEngine(self.calibration, self.risk_config,
+            asset_radii=state['options'].get('asset_radii_m'), zones=state['options'].get('zones', []))
+
+    def camera_cut(self, frame_number=1):
+        """Invalidate calibration and trajectories after a suspected camera change; never reuse identities across it."""
+        self.scene_index += 1
+        self.frame_offset = frame_number - 1
+        self.calibration = None
+        self.estimators.clear()
+        self.retained.clear()
+        self.engine = IndustrialRiskEngine(None, self.risk_config,
+            asset_radii=self.state['options'].get('asset_radii_m'), zones=self.state['options'].get('zones', []))
 
     def analyze(self, detection, tracking, number):
         """Build one timestamped evidence frame; missing contacts, lost IDs and uncalibrated pairs remain UNKNOWN."""
         timestamp = self.timestamps[number - 1] if self.timestamps else (number - 1) / self.state['metadata']['fps']
         objects, risk_objects = [], []
         for track in tracking.tracks:
-            identifier = f"{'F' if track.label == 'forklift' else 'P'}-{track.track_id:03d}"
+            identifier = f"{PREFIXES[track.label]}-{track.track_id:03d}"
+            if self.scene_index:
+                identifier = f'S{self.scene_index}-{identifier}'
             self.retained[track.track_id] = {'id': identifier, 'label': track.label, 'confidence': track.confidence}
             estimator = self.estimators.get(identifier)
             projection_error = None
@@ -84,7 +103,8 @@ class FrameAnalyzer:
             reliable = bool(estimate and estimate.reliable and not projection_error)
             risk_objects.append(RiskObject(identifier, track.label, estimate if not projection_error else None,
                 self.state['options']['position_uncertainty_m'], self.state['options']['velocity_uncertainty_m_s']))
-            predictions = [asdict(item) for item in estimator.predict(estimate)] if reliable else []
+            horizons = sorted({horizon for horizon in (.5, 1, 2, 3, self.risk_config.horizon_s) if horizon <= self.risk_config.horizon_s})
+            predictions = [asdict(item) for item in estimator.predict(estimate, horizons)] if reliable else []
             prediction_pixels = []
             for prediction in predictions:
                 if prediction['reliable'] and prediction['position_m']:
@@ -96,7 +116,7 @@ class FrameAnalyzer:
                         pass
             objects.append({'id': identifier, 'label': track.label, 'confidence': track.confidence,
                 'identity_kind': self.state['options']['tracker'], 'observed': True, 'box': list(track.box),
-                'trail_px': [{'frame_number': point.frame_number, 'pixel': list(point.center)} for point in track.history],
+                'trail_px': [{'frame_number': point.frame_number + self.frame_offset, 'pixel': list(point.center)} for point in track.history],
                 'reliable': reliable, 'reasons': [projection_error] if projection_error else list(estimate.reasons) if estimate else
                     ['capture_timestamps_unverified'] if self.calibration else ['no_verified_floor_calibration'],
                 'position_m': list(estimate.observed_position_m) if estimate and not projection_error else None,
@@ -124,7 +144,7 @@ class FrameAnalyzer:
         people = sum(item.label == 'pedestrian' for item in risk_objects)
         if len(risk_objects) > 64 or forklifts * people > 256:
             raise ValueError('Scene exceeds the bounded laptop budget of 64 retained objects or 256 cross-class pairs. No dense-scene safety assessment was produced.')
-        risk = asdict(self.engine.evaluate_scene(tuple(risk_objects), timestamp))
+        risk = self.engine.evaluate_scene(tuple(risk_objects), timestamp)
         for pair in risk['pairs']:
             pair['conflict_pixel'] = None
             if pair['level'] != 'UNKNOWN' and pair.get('predicted_conflict_midpoint_m'):
@@ -133,8 +153,20 @@ class FrameAnalyzer:
                         camera_id=self.state['video_id'], image_size=tuple(self.state['metadata']['resolution'])))
                 except CalibrationError:
                     pass
+        for obj in objects:
+            obj['motion_state'] = motion_state(obj)
+        counts = self.counts.update(objects, risk['pairs'])
+        worker_risks = []
+        for obj in objects:
+            if obj['label'] == 'pedestrian' and obj['observed']:
+                pairs = [pair for pair in risk['pairs'] if pair['pedestrian_id'] == obj['id']]
+                levels = [pair['level'] for pair in pairs]
+                level = 'HIGH' if 'HIGH' in levels else 'UNKNOWN' if not levels or 'UNKNOWN' in levels else 'CAUTION' if 'CAUTION' in levels else 'LOW'
+                worker_risks.append({'worker_id': obj['id'], 'level': level, 'hazard_ids': [pair['hazard_id'] for pair in pairs],
+                                     'reasons': list(dict.fromkeys(reason for pair in pairs for reason in pair['reasons']))})
         return {'session_id': self.state['id'], 'video_id': self.state['video_id'], 'frame_number': number,
             'timestamp_s': timestamp, 'source_kind': 'recorded_video', 'objects': objects,
+            'counts': counts, 'worker_risks': worker_risks, 'scene_index': self.scene_index,
             'detections': [asdict(item) for item in detection.detections], 'risk': risk,
             'calibration_version': self.state['calibration']['version'] if self.calibration else None,
             'calibration_provenance': 'user_measured_unverified' if self.calibration else 'uncalibrated',
@@ -175,6 +207,8 @@ class IncidentRecorder:
                 'filename': self.state['filename'], 'created_utc': utc_now(), 'frame_number': payload['frame_number'],
                 'timestamp_s': payload['timestamp_s'], 'worker_id': assessment['pedestrian_id'],
                 'forklift_id': assessment['forklift_id'], 'classification': description, 'risk_level': level,
+                'hazard_id': assessment.get('hazard_id', assessment['forklift_id']),
+                'hazard_category': assessment.get('hazard_category', 'scene_coverage'), 'zone_id': assessment.get('zone_id'),
                 'assessment': assessment, 'reliability': 'unavailable' if level == 'UNKNOWN' else 'conditional on unverified user calibration and model assumptions',
                 'minimum_detection_confidence': min(confidence) if confidence else None,
                 'confidence_scope': 'detector scores only, not event confidence or accident probability',
@@ -215,6 +249,7 @@ class CCTVJobs:
         capture = None
         detector = tracker = None
         started = perf_counter()
+        last_progress_saved = started
         try:
             state['status'] = 'processing'
             self.store.save_session(state)
@@ -231,13 +266,20 @@ class CCTVJobs:
             else:
                 state['model_name'] = 'Injected test detector; not production YOLO inference'
             detector = self.detector_factory(str(weights), state['options']['confidence'], 'cpu', state['options']['image_size'])
-            if self.prepare_runtime and set(detector.supported_classes) != {'pedestrian', 'forklift'}:
-                raise ValueError('Registered CCTV model must actually support both person and forklift classes.')
+            if self.prepare_runtime:
+                from factoryshield.industrial import canonical_class
+
+                expected = {canonical_class(label) for label in model_record['classes']}
+                if set(detector.supported_classes) != expected:
+                    raise ValueError('Model class support differs from its verified registry declaration.')
+                state['supported_classes'] = sorted(expected)
             tracker_config = TrackerConfig(high_confidence=state['options']['track_high_confidence'],
                 low_confidence=state['options']['track_low_confidence'], new_track_confidence=state['options']['track_new_confidence'])
             tracker = self.tracker_factory(state['options']['tracker'], tracker_config)
             timestamps = self.store.timestamps(state['video_id'])
             analyzer, recorder = FrameAnalyzer(state, timestamps), IncidentRecorder(self.store, state)
+            cuts = CameraCutDetector()
+            segment_start = 0
             capture = VideoStream(self.store.source_path(state['video_id']))
             for number in range(1, state['total_frames'] + 1):
                 if stop.is_set():
@@ -247,11 +289,16 @@ class CCTVJobs:
                 frame = capture.read()
                 if frame is None:
                     raise ValueError(f'Decoding stopped unexpectedly at frame {number}. Retained analysis is partial.')
+                if cuts.update(frame):
+                    tracker.reset()
+                    analyzer.camera_cut(number)
+                    segment_start = number - 1
+                    state['camera_cuts'] = state.get('camera_cuts', []) + [number]
                 detection = detector.detect(frame)
                 if stop.is_set():
                     break
                 timestamp = timestamps[number - 1]
-                tracking = tracker.update(detection.detections, number, timestamp)
+                tracking = tracker.update(detection.detections, number - segment_start, timestamp)
                 payload = analyzer.analyze(detection, tracking, number)
                 self.store.save_frame(state['id'], number, frame, payload)
                 recorder.record(payload, frame)
@@ -263,7 +310,10 @@ class CCTVJobs:
                     inference_ms=detection.inference_ms, eta_s=(state['total_frames'] - number) / throughput)
                 state['valid_tracking_observations'] += sum(item['observed'] for item in payload['objects'])
                 state['reliable_motion_observations'] += sum(item['reliable'] for item in payload['objects'])
-                self.store.save_session(state)
+                state['latest_counts'] = payload['counts']
+                if number == 1 or number == state['total_frames'] or perf_counter() - last_progress_saved >= .25:
+                    self.store.save_session(state)
+                    last_progress_saved = perf_counter()
             state.update(status='cancelled' if stop.is_set() else 'completed', partial=stop.is_set(), eta_s=None,
                          completed_utc=utc_now(), elapsed_s=perf_counter() - started)
         except Exception:

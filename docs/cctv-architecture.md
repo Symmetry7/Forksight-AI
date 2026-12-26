@@ -1,5 +1,15 @@
 # CCTV investigation architecture
 
+## Implemented industrial extension — 26 December 2026
+
+The original package/API structure below is retained. `industrial.py` supplies explicit class aliases, class-specific ID prefixes, visible/cumulative counts and conservative camera-cut detection. `industrial_risk.py` reuses `CollisionRiskEngine` for configured ground assets and adds exact swept-disc contact with convex measured exclusion polygons. It does not estimate mass or overhead height. Registry class declarations must match actual loaded checkpoint names; broader plumbing does not expand V1's two trained classes.
+
+`AnalysisOptions` accepts a 1.5–5 s horizon, bounded ground-asset radii and up to 16 unique measured zones. Zones require finite convex geometry and calibration support; unconfirmed planes remain UNKNOWN. `FrameAnalyzer` stores per-worker interactions, metric motion state and session-local counts in every frame. Lost tracks are excluded from visible counts; cumulative confirmed IDs are not unique people. Suspected scene cuts reset tracker/motion, use scene-prefixed IDs and invalidate calibration. Abrupt illumination can trigger conservative resets; subtle camera drift may be missed.
+
+Progress writes are limited to roughly four per second plus boundary/final updates; every frame is still inferred and archived. The single-worker loopback deployment remains a research workstation, not a multi-process production queue. React displays matching counts, per-worker risks and conditional measured floor points; zone changes affect new sessions only. Original replay, evidence, reports and both themes remain.
+
+`process_industrial_demo.py` calls the same jobs/store in an isolated archive. `video_production.py` renders recorded results and a real Playwright dashboard recording to silent H.264. No detections or supported collisions are invented. Footage/output stays Git-ignored. [Matched performance measurements](v2/performance-results.md).
+
 ## Implementation plan
 
 1. Stream browser-selected files to bounded, UUID-named local staging files.

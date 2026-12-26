@@ -1,5 +1,13 @@
 # Dataset quality, taxonomy and review
 
+## Expanded taxonomy and acquired-data gates — 26 December 2026
+
+Preparation and verification accept explicitly declared supported industrial class subsets including `person`; exhaustive_classes must match the selected list. Unknown labels, generic truck-to-forklift mappings, incomplete review and unverified source groups remain rejected/quarantined. A class being configurable is not evidence of sufficient training support: domain experts must approve counts, omissions and semantics before execution. No expanded corpus was certified in this pass.
+
+The preserved LOCO archive adds 5,593 authentic logistics images, but its pinned COCO covers only 5,097 and omits the person class. Its 151,428 boxes pass structural bounds/reference checks, not completeness review. The 496 images absent from annotations stay unlabeled, not negative. `small_load_carrier` and `stillage` require explicit semantic mapping rather than automatic assignment to physical mass/load categories. Preserve five capture subsets and review facility/sequence correlation before partitioning. Inventory, hash receipts and unique image-ID/path mapping are local under `data/raw/loco-v1/`.
+
+Real NVIDIA 026 demonstration sources remain outside training and do not have available evaluation GT. Existing annotation proposal/CVAT workflows still require per-frame human adjudication; no model output became ground truth. Higher resolution, targeted sampling, class balancing and hard negatives are experiments to measure after review, not achieved accuracy improvements.
+
 Implemented `research_dataset.py`, `research_annotations.py`, the V2 inventory,
 preparation, annotation-import and review-gallery commands. Raw sources are read
 only. Prepared outputs require new directories. Fixtures cover conversions,

@@ -73,10 +73,10 @@ class CCTVStore:
     """Own a private local archive; video and session IDs, never caller paths, identify every operation."""
 
     def __init__(self, root, *, max_upload_bytes=MAX_UPLOAD_BYTES, max_storage_bytes=MAX_STORAGE_BYTES,
-                 min_free_bytes=MIN_FREE_BYTES):
+                 min_free_bytes=MIN_FREE_BYTES, directory=None):
         """Initialize transactional storage and make interrupted jobs explicit after application restart."""
         self.root = Path(root).resolve()
-        self.directory = self.root / 'outputs/cctv'
+        self.directory = Path(directory).resolve() if directory is not None else self.root / 'outputs/cctv'
         self.directory.mkdir(parents=True, exist_ok=True)
         self.database = self.directory / 'archive.sqlite3'
         self.max_upload_bytes = max_upload_bytes

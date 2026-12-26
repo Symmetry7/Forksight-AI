@@ -8,6 +8,9 @@ The separately listed warehouse references appear only in the README gallery.
 | `screenshots/cctv-analysis.png` | The exact screenshot supplied by the user for this GitHub publication request. Shows actual stored model outputs on the selected `Factory-Aisle-CCTV.mp4` source; a visible forklift is not detected and the UI reports UNKNOWN. The original screenshot bytes are preserved. |
 | `screenshots/settings-light.png` | Locally captured ForkSight AI light-theme settings; original capture bytes, no footage visible. |
 | `screenshots/settings-dark.png` | Locally captured ForkSight AI dark-theme settings; original capture bytes, no footage visible. |
+| `screenshots/industrial-investigation.png` | Actual 26 December 2026 dashboard capture on NVIDIA PhysicalAI SmartSpaces, real Warehouse_026 Camera_0001. The model predicts a forklift but misses a visible person; UNKNOWN and motion-unknown counts are actual archived outputs, not ground truth. |
+
+The industrial capture uses [NVIDIA PhysicalAI SmartSpaces](https://huggingface.co/datasets/nvidia/PhysicalAI-SmartSpaces), publisher-declared [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), real-world test scene Warehouse_026. Modifications: model/tracking overlays and surrounding application UI. No publisher endorsement is implied. Unlike most scenes in this collection, this scene is real according to its pinned source card. The user's README-image request does not establish independent privacy clearance. Demonstration MP4s remain local and were not published.
 
 Underlying factory-footage publisher attribution: **Oğuzhan Önal and Emre Dandıl
 (2024), Video Dataset for Safe and Unsafe Behaviours, version 1**,

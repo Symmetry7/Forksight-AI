@@ -31,12 +31,12 @@ export function imagePoint(clientX, clientY, bounds, resolution) {
 /** Distinguish a valid no-contact result from unavailable TTC evidence. */
 export function contactTime(pair) {
   if (!pair || pair.level === 'UNKNOWN') return 'Unavailable';
-  return pair.ttc_s == null ? 'No contact ≤3 s' : number(pair.ttc_s, 2, ' s');
+  return pair.ttc_s == null ? `No contact ≤${pair.horizon_s ?? 3} s` : number(pair.ttc_s, 2, ' s');
 }
 
 /** Translate coverage/quality codes without changing the underlying recorded assessment or inventing scene safety. */
 export function evidenceReason(reason) {
-  const descriptions = { no_supplied_cross_class_pairs_not_evidence_of_safety: 'No forklift–worker pair is available. This does not establish a clear scene.',
+  const descriptions = { no_supplied_cross_class_pairs_not_evidence_of_safety: 'No worker–hazard pair is available. This does not establish a clear scene.',
     uncalibrated_camera: 'No measured floor calibration for this camera.', unknown_pairs_present: 'One or more pair assessments are unreliable.',
     matching_evidence_unavailable: 'Matching frame evidence is unavailable. Assessment withheld.',
     supplied_objects_only_not_scene_coverage: 'Assessment covers supplied tracks only; scene coverage is unverified.' };
